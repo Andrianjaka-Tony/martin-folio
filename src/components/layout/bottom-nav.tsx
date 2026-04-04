@@ -1,19 +1,23 @@
+import { DelimitedText } from "@/components/shared/delimited-text";
+
 export function BottomNav() {
   return (
     <nav className="fixed z-10 bottom-3 right-4 w-fit h-20 flex gap-1 items-center text-xs tracking-tight uppercase">
-      <div className="bg-white/20 p-2 h-full flex items-center rounded-sm backdrop-blur-md">
+      <div className="bg-white/10 p-2 h-full flex items-center backgrop-blured">
         <img
-          className="h-full w-fit object-cover aspect-[1.5] rounded-xs"
+          className="h-full w-fit object-cover aspect-[1.5]"
           src="/images/video-placeholder/placeholder-3.png"
         />
-        <div className="px-10">Jeep X Loury Lag</div>
+        <div className="px-10">
+          <DelimitedText>Jeep X Loury Lag</DelimitedText>
+        </div>
       </div>
 
-      <div className="bg-white/20 px-4 h-full flex items-center rounded-sm backdrop-blur-md">
-        All projects
+      <div className="bg-white/10 px-4 h-full flex items-center backgrop-blured">
+        <DelimitedText>All projects</DelimitedText>
       </div>
-      <div className="bg-white/20 px-4 h-full flex items-center rounded-sm backdrop-blur-md">
-        Contact
+      <div className="bg-white/10 px-4 h-full flex items-center backgrop-blured">
+        <DelimitedText>Contact</DelimitedText>
       </div>
     </nav>
   );

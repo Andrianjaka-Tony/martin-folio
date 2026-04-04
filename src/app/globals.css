@@ -30,3 +30,8 @@ body {
   color: var(--foreground);
   font-family: "ABCDiatypeMono-Medium-Trial", monospace;
 }
+
+.backgrop-blured {
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
