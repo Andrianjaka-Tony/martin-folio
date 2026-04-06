@@ -43,4 +43,25 @@ export const PROJECTS: Project[] = [
     source: "/videos/video-6.mp4",
     placeholder: "/images/video-placeholder/placeholder-6.png",
   },
+  {
+    id: "stone",
+    type: "video",
+    title: "Stone",
+    source: "/videos/video-7.mp4",
+    placeholder: "/images/video-placeholder/placeholder-7.png",
+  },
+  {
+    id: "kick-me",
+    type: "video",
+    title: "Kick me",
+    source: "/videos/video-8.mp4",
+    placeholder: "/images/video-placeholder/placeholder-8.png",
+  },
+  {
+    id: "life",
+    type: "video",
+    title: "Life",
+    source: "/videos/video-9.mp4",
+    placeholder: "/images/video-placeholder/placeholder-9.png",
+  },
 ];
