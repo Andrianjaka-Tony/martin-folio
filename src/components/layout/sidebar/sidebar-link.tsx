@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { MouseEvent, ReactNode, useRef } from "react";
 
-import { SidebarCategory } from "@/components/layout/sidebar/sidebar.type";
 import gsap from "gsap";
+
+import { SidebarCategory } from "@/components/layout/sidebar/sidebar.type";
 
 type SidebarLinkProps = {
   children: ReactNode;
@@ -43,13 +44,13 @@ export function SidebarLink({
       duration: 0.4,
       ease: "expo.inOut",
     });
+
+    gsap.set(lineSelector, { x: "-101%" });
+    gsap.killTweensOf(lineSelector);
     gsap.to(lineSelector, {
-      scaleX: 1,
+      x: 0,
       duration: 0.4,
       ease: "expo.inOut",
-      onComplete: () => {
-        gsap.set(lineSelector, { transformOrigin: "right" });
-      },
     });
   };
 
@@ -61,13 +62,12 @@ export function SidebarLink({
       duration: 0.4,
       ease: "expo.inOut",
     });
+
+    gsap.killTweensOf(lineSelector);
     gsap.to(lineSelector, {
-      scaleX: 0,
+      x: "101%",
       duration: 0.4,
       ease: "expo.inOut",
-      onComplete: () => {
-        gsap.set(lineSelector, { transformOrigin: "left" });
-      },
     });
   };
 
@@ -79,13 +79,13 @@ export function SidebarLink({
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       href="#"
-      className="relative pb-px"
+      className="relative block pb-0.5 overflow-x-hidden"
       style={{ opacity }}
     >
       {children}
       <div
         className="absolute bottom-0 left-0 w-full h-px bg-black"
-        style={{ transform: `scaleX(${isActive ? 1 : 0})` }}
+        style={{ transform: `translateX(${isActive ? "0%" : "-101%"})` }}
       />
     </Link>
   );
