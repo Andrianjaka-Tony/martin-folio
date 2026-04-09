@@ -1,6 +1,6 @@
 "use client";
 
-import { animateInSidebar, animateOutSidebar } from "@/components/layout/sidebar";
+import { animateInSidebar, animateOutSidebar } from "@/components/layout/sidebar/sidebar.anime";
 import { createContext, useContext, useState } from "react";
 
 type SidebarContextType = {
