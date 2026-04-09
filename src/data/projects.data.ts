@@ -7,6 +7,7 @@ export const PROJECTS: Project[] = [
     title: "That's AI",
     source: "/videos/video-1.mp4",
     placeholder: "/images/video-placeholder/placeholder-1.png",
+    types: ["tech", "lifestyle"],
   },
   {
     id: "anonymous-gift",
@@ -14,6 +15,7 @@ export const PROJECTS: Project[] = [
     title: "Anonymous Gift",
     source: "/videos/video-2.mp4",
     placeholder: "/images/video-placeholder/placeholder-2.png",
+    types: ["documentary"],
   },
   {
     id: "zero",
@@ -21,6 +23,7 @@ export const PROJECTS: Project[] = [
     title: "Zero",
     source: "/videos/video-3.mp4",
     placeholder: "/images/video-placeholder/placeholder-3.png",
+    types: ["sport"],
   },
   {
     id: "the-time-capsule",
@@ -28,6 +31,7 @@ export const PROJECTS: Project[] = [
     title: "The time capsule",
     source: "/videos/video-4.mp4",
     placeholder: "/images/video-placeholder/placeholder-4.png",
+    types: ["auto"],
   },
   {
     id: "le-chagrin",
@@ -35,6 +39,7 @@ export const PROJECTS: Project[] = [
     title: "Le chagrin",
     source: "/videos/video-5.mp4",
     placeholder: "/images/video-placeholder/placeholder-5.png",
+    types: ["lifestyle"],
   },
   {
     id: "thief",
@@ -42,6 +47,7 @@ export const PROJECTS: Project[] = [
     title: "Thief",
     source: "/videos/video-6.mp4",
     placeholder: "/images/video-placeholder/placeholder-6.png",
+    types: ["documentary", "sport"],
   },
   {
     id: "stone",
@@ -49,6 +55,7 @@ export const PROJECTS: Project[] = [
     title: "Stone",
     source: "/videos/video-7.mp4",
     placeholder: "/images/video-placeholder/placeholder-7.png",
+    types: ["auto", "tech"],
   },
   {
     id: "kick-me",
@@ -56,6 +63,7 @@ export const PROJECTS: Project[] = [
     title: "Kick me",
     source: "/videos/video-8.mp4",
     placeholder: "/images/video-placeholder/placeholder-8.png",
+    types: ["sport"],
   },
   {
     id: "life",
@@ -63,5 +71,6 @@ export const PROJECTS: Project[] = [
     title: "Life",
     source: "/videos/video-9.mp4",
     placeholder: "/images/video-placeholder/placeholder-9.png",
+    types: ["lifestyle", "documentary"],
   },
 ];

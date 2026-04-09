@@ -1,0 +1,47 @@
+"use client";
+
+import Link from "next/link";
+
+import { useSidebar } from "@/providers/sidebar.provider";
+
+import { X } from "lucide-react";
+import { SidebarLink } from "@/components/layout/sidebar/sidebar-link";
+
+import { SidebarCategory } from "@/components/layout/sidebar/sidebar.type";
+
+import { SIDEBAR_ITEMS } from "@/components/layout/sidebar/sidebar.data";
+
+type SidebarItemsProps = {
+  category: SidebarCategory;
+  changeCategory: (category: SidebarCategory) => void;
+};
+export function SidebarLinks({ category: currentCategory, changeCategory }: SidebarItemsProps) {
+  const { close } = useSidebar();
+
+  return (
+    <div className="w-full flex items-center justify-between">
+      <div className="flex gap-6">
+        {SIDEBAR_ITEMS.map((item) => (
+          <div key={item.category} className="nav-item" style={{ opacity: 0 }}>
+            <SidebarLink
+              category={item.category}
+              currentCategory={currentCategory}
+              changeCategory={changeCategory}
+            >
+              {item.label}
+            </SidebarLink>
+          </div>
+        ))}
+      </div>
+      <Link
+        href="#"
+        onClick={(e) => {
+          e.preventDefault();
+          close();
+        }}
+      >
+        <X className="nav-item h-4 w-4 cursor-pointer!" style={{ opacity: 0 }} strokeWidth={1} />
+      </Link>
+    </div>
+  );
+}
