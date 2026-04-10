@@ -65,12 +65,12 @@ export const PROJECTS: Project[] = [
     placeholder: "/images/video-placeholder/placeholder-8.png",
     types: ["sport"],
   },
-  {
-    id: "life",
-    type: "video",
-    title: "Life",
-    source: "/videos/video-9.mp4",
-    placeholder: "/images/video-placeholder/placeholder-9.png",
-    types: ["lifestyle", "documentary"],
-  },
+  // {
+  //   id: "life",
+  //   type: "video",
+  //   title: "Life",
+  //   source: "/videos/video-2.mp4",
+  //   placeholder: "/images/video-placeholder/placeholder-9.png",
+  //   types: ["lifestyle", "documentary"],
+  // },
 ];

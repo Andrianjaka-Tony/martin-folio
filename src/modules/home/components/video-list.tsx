@@ -32,7 +32,7 @@ export function VideoList() {
   });
 
   return (
-    <div ref={ref} className="w-screen min-h-screen">
+    <div ref={ref} className="relative w-screen min-h-screen">
       {PROJECTS.map((project) => (
         <VideoPlayer key={project.id} video={project as VideoProject} />
       ))}
