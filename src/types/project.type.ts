@@ -1,6 +1,7 @@
 export type ProjectCategory = "documentary" | "sport" | "lifestyle" | "auto" | "tech";
 
 export type VideoProject = {
+  id: string;
   type: "video";
   title: string;
   source: string;
@@ -9,6 +10,7 @@ export type VideoProject = {
 };
 
 export type PhotoProject = {
+  id: string;
   type: "photo";
   title: string;
   source: string;
@@ -16,4 +18,4 @@ export type PhotoProject = {
   categories: ProjectCategory[];
 };
 
-export type Project = { id: string } & (VideoProject | PhotoProject);
+export type Project = VideoProject | PhotoProject;
