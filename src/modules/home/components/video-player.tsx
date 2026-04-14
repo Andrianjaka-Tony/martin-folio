@@ -6,7 +6,7 @@ import { motion, useInView, useMotionTemplate, useScroll, useTransform } from "m
 
 import { FullScreenIcon } from "@/components/icons/full-screen.icon";
 
-import { VideoProject } from "@/types/projec.type";
+import { VideoProject } from "@/types/project.type";
 import { useFullScreen } from "@/providers/full-screen.provider";
 
 type Props = { video: VideoProject };
