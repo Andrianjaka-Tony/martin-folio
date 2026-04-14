@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { SidebarProvider } from "@/providers/sidebar.provider";
+import { Navbar } from "@/components/layout/navbar";
+import { BottomNav } from "@/components/layout/bottom-nav";
+import { Sidebar } from "@/components/layout/sidebar/sidebar";
 
 export const metadata: Metadata = {
   title: "Martin Rivet",
@@ -14,7 +18,14 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`h-full antialiased`}>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <SidebarProvider>
+          <Navbar />
+          <BottomNav />
+          <Sidebar />
+          {children}
+        </SidebarProvider>
+      </body>
     </html>
   );
 }

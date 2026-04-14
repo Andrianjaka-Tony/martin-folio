@@ -1,4 +1,4 @@
-import { VideoProject } from "@/types/projec.type";
+import { VideoProject } from "@/types/project.type";
 
 type Props = {
   video: VideoProject;

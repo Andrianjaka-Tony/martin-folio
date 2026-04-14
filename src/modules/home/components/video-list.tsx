@@ -3,7 +3,7 @@
 import { PROJECTS } from "@/data/projects.data";
 import { useScrollStop } from "@/hooks/use-scroll-stop";
 import { VideoPlayer } from "@/modules/home/components/video-player";
-import { VideoProject } from "@/types/projec.type";
+import { VideoProject } from "@/types/project.type";
 import { useLenis } from "lenis/react";
 import { useScroll } from "motion/react";
 import { useRef } from "react";
@@ -32,10 +32,10 @@ export function VideoList() {
   });
 
   return (
-    <div ref={ref} className="w-screen min-h-screen">
+    <main ref={ref} className="relative w-screen min-h-screen">
       {PROJECTS.map((project) => (
         <VideoPlayer key={project.id} video={project as VideoProject} />
       ))}
-    </div>
+    </main>
   );
 }

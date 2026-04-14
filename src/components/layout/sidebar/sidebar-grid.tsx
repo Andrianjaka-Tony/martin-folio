@@ -5,7 +5,7 @@ import { useRef } from "react";
 import { SidebarCard } from "@/components/layout/sidebar/sidebar-card";
 import { SidebarCategory } from "@/components/layout/sidebar/sidebar.type";
 
-import { VideoProject } from "@/types/projec.type";
+import { VideoProject } from "@/types/project.type";
 
 import { PROJECTS } from "@/data/projects.data";
 
@@ -17,7 +17,7 @@ export function SidebarGrid({ category }: Props) {
 
   let projects: VideoProject[] = PROJECTS.filter((project) => project.type === "video");
   if (category !== "all") {
-    projects = projects.filter((project) => project.types.includes(category));
+    projects = projects.filter((project) => project.categories.includes(category));
   }
 
   return (

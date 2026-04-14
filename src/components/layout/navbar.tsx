@@ -2,7 +2,10 @@ import Link from "next/link";
 
 export function Navbar() {
   return (
-    <nav className="fixed z-10 top-0 left-0 py-3 px-4 w-screen flex justify-between text-xs tracking-tight uppercase">
+    <nav
+      id="navbar"
+      className="fixed z-10 top-0 left-0 py-3 px-4 w-screen flex justify-between text-xs tracking-tight uppercase"
+    >
       <div className="w-44 flex flex-col">
         <img src="/images/logo.svg" alt="Martin Rivet" className="w-full object-cover" />
         <div className="mt-1 flex items-center justify-between">

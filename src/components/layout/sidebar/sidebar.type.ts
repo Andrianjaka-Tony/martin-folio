@@ -1,3 +1,3 @@
-import { ProjectCategory } from "@/types/projec.type";
+import { ProjectCategory } from "@/types/project.type";
 
 export type SidebarCategory = "all" | ProjectCategory;
