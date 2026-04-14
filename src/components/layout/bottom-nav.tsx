@@ -7,7 +7,10 @@ export function BottomNav() {
   const { open } = useSidebar();
 
   return (
-    <nav className="fixed z-10 bottom-3 right-4 w-fit h-20 flex gap-1 items-center text-xs tracking-tight uppercase">
+    <nav
+      id="bottom-navbar"
+      className="fixed z-10 bottom-3 right-4 w-fit h-20 flex gap-1 items-center text-xs tracking-tight uppercase"
+    >
       <div className="bg-white/10 p-2 h-full flex items-center backgrop-blured">
         <img
           className="h-full w-fit object-cover aspect-[1.5]"

@@ -30,17 +30,17 @@ export function VideoPlayer({ video }: Props) {
     startFullScreen();
     gsap.to(videoRef.current, {
       opacity: 1,
-      duration: 0.8,
+      duration: 0.6,
       ease: "power3.inOut",
     });
   };
 
   const exitFullScreen = () => {
+    stopFullScreen();
     gsap.to(videoRef.current, {
       opacity: 0.4,
-      duration: 0.8,
+      duration: 0.6,
       ease: "power3.inOut",
-      onComplete: stopFullScreen,
     });
   };
 

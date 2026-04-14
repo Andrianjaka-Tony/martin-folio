@@ -1,5 +1,6 @@
 "use client";
 
+import gsap from "gsap";
 import { useLenis } from "lenis/react";
 import { createContext, useContext, useState } from "react";
 
@@ -21,11 +22,27 @@ export function FullScreenProvider({ children }: { children: React.ReactNode }) 
 
   const startFullScreen = () => {
     setIsFullScreen(true);
+    gsap.to("#navbar, #bottom-navbar", {
+      opacity: 0,
+      duration: 0.3,
+      delay: 0.3,
+      stagger: 0.1,
+      onComplete: () => {
+        gsap.set("#navbar, #bottom-navbar", { display: "none" });
+      },
+    });
     lenis?.stop();
   };
 
   const stopFullScreen = () => {
     setIsFullScreen(false);
+    gsap.set("#navbar, #bottom-navbar", { display: "flex" });
+    gsap.to("#navbar, #bottom-navbar", {
+      opacity: 1,
+      duration: 0.4,
+      delay: 0.2,
+      stagger: 0.1,
+    });
     lenis?.start();
   };
 
