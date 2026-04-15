@@ -1,42 +1,148 @@
 "use client";
 
 import { PROJECTS as P } from "@/data/projects.data";
-import { useScrollStop } from "@/hooks/use-scroll-stop";
 import { VideoPlayer } from "@/modules/home/components/video-player";
 import { VideoProject } from "@/types/project.type";
-import { useLenis } from "lenis/react";
-import { useScroll } from "motion/react";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { CustomEase } from "gsap/CustomEase";
+
+gsap.registerPlugin(CustomEase);
+CustomEase.create("vt", "M0,0 C0.48,0.02 0.16,1.01 1,1");
+
+const PROJECTS = P.filter((project) => project.type === "video");
+const duration = 1.1;
+
+// ─── Direction : bas ─────────────────────────────────────────────────────────
+
+function animateOutDown(el: HTMLElement, onComplete: () => void) {
+  // ✏️ sortie — direction bas
+  gsap.set(el, { scale: 1, rotate: 0, filter: "brightness(1) blur(0px)" });
+  gsap.to(el, {
+    scale: 0.5,
+    rotate: 4,
+    filter: "brightness(0.1) blur(50px)",
+    duration,
+    ease: "vt",
+    onComplete,
+  });
+}
+
+function animateInDown(el: HTMLElement) {
+  // ✏️ entrée — direction bas
+  gsap.set(el, { clipPath: "polygon(0% 100%, 100% 100%, 100% 100%, 0% 100%)", y: "20vh", filter: "blur(50px)" });
+  gsap.to(el, {
+    clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)",
+    y: 0,
+    filter: "blur(0px)",
+    duration,
+    ease: "vt",
+  });
+}
+
+// ─── Direction : haut ────────────────────────────────────────────────────────
+
+function animateOutUp(el: HTMLElement, onComplete: () => void) {
+  // ✏️ sortie — direction haut
+  gsap.set(el, { scale: 1, rotate: 0, filter: "brightness(1) blur(0px)" });
+  gsap.to(el, {
+    scale: 0.5,
+    rotate: -4,
+    filter: "brightness(0.1) blur(50px)",
+    duration,
+    ease: "vt",
+    onComplete,
+  });
+}
+
+function animateInUp(el: HTMLElement) {
+  // ✏️ entrée — direction haut
+  gsap.set(el, { clipPath: "polygon(0% 0%, 100% 0%, 100% 0%, 0% 0%)", y: "-20vh", filter: "blur(50px)" });
+  gsap.to(el, {
+    clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)",
+    y: 0,
+    filter: "blur(0px)",
+    duration,
+    ease: "vt",
+  });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 
 export function VideoList() {
-  const PROJECTS = P.filter((project) => project.type === "video");
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const currentIndexRef = useRef(0);
+  const isAnimating = useRef(false);
+  const videoRefs = useRef<(HTMLDivElement | null)[]>([]);
 
-  const ref = useRef(null);
-  const lenis = useLenis();
+  useEffect(() => {
+    const onWheel = (e: WheelEvent) => {
+      if (isAnimating.current) return;
+      if (Math.abs(e.deltaY) < 5) return;
 
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["0 0", "1 0"],
-  });
-  useScrollStop(() => {
-    const currentProgress = scrollYProgress.get();
-    const projectIndexToSnap = Math.round(currentProgress * PROJECTS.length);
-    const project = PROJECTS[projectIndexToSnap];
-    const factor = 1 / (PROJECTS.length * 2);
+      const dir = e.deltaY > 0 ? 1 : -1;
+      const current = currentIndexRef.current;
+      const next = current + dir;
 
-    if (project) {
-      const distance = Math.abs(currentProgress - projectIndexToSnap / PROJECTS.length);
-      lenis?.scrollTo(`#${project.id}`, {
-        duration: Math.max((1.2 * distance) / factor, 0.6),
-        easing: (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2),
-      });
-    }
-  });
+      if (next < 0 || next >= PROJECTS.length) return;
+
+      const currentEl = videoRefs.current[current];
+      const nextEl = videoRefs.current[next];
+      if (!currentEl || !nextEl) return;
+
+      isAnimating.current = true;
+      currentEl.style.zIndex = "0";
+      nextEl.style.zIndex = "1";
+
+      const onComplete = () => {
+        gsap.set(currentEl, {
+          clipPath: "polygon(0% 100%, 100% 100%, 100% 100%, 0% 100%)",
+          scale: 1,
+          rotate: 0,
+          filter: "brightness(1) blur(0px)",
+          y: 0,
+        });
+        currentEl.style.zIndex = "0";
+        nextEl.style.zIndex = "0";
+
+        currentIndexRef.current = next;
+        setCurrentIndex(next);
+        setTimeout(() => {
+          isAnimating.current = false;
+        }, 200);
+      };
+
+      if (dir > 0) {
+        animateOutDown(currentEl, onComplete);
+        animateInDown(nextEl);
+      } else {
+        animateOutUp(currentEl, onComplete);
+        animateInUp(nextEl);
+      }
+    };
+
+    window.addEventListener("wheel", onWheel, { passive: true });
+    return () => window.removeEventListener("wheel", onWheel);
+  }, []);
 
   return (
-    <main ref={ref} className="relative w-screen min-h-screen">
-      {PROJECTS.map((project) => (
-        <VideoPlayer key={project.id} video={project as VideoProject} />
+    <main className="relative w-screen h-screen overflow-hidden">
+      {PROJECTS.map((project, i) => (
+        <div
+          key={project.id}
+          ref={(el) => {
+            videoRefs.current[i] = el;
+          }}
+          className="absolute inset-0 w-full h-full"
+          style={{
+            clipPath:
+              i === 0
+                ? "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)"
+                : "polygon(0% 100%, 100% 100%, 100% 100%, 0% 100%)",
+          }}
+        >
+          <VideoPlayer video={project as VideoProject} isActive={currentIndex === i} />
+        </div>
       ))}
     </main>
   );
