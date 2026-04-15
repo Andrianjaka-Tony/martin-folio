@@ -2,22 +2,19 @@
 
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
-import { motion, useInView, useMotionTemplate, useScroll, useTransform } from "motion/react";
+import { motion, useMotionTemplate, useScroll, useTransform } from "motion/react";
 
 import { FullScreenIcon } from "@/components/icons/full-screen.icon";
 
 import { VideoProject } from "@/types/project.type";
 import { useFullScreen } from "@/providers/full-screen.provider";
 
-type Props = { video: VideoProject };
-export function VideoPlayer({ video }: Props) {
+type Props = { video: VideoProject; isActive: boolean };
+export function VideoPlayer({ video, isActive }: Props) {
   const { isFullScreen, startFullScreen, stopFullScreen } = useFullScreen();
 
   const containerRef = useRef(null);
-  const viewRef = useRef(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-
-  const isInView = useInView(viewRef, { once: false });
 
   const { scrollYProgress: progress } = useScroll({
     target: containerRef,
@@ -73,26 +70,28 @@ export function VideoPlayer({ video }: Props) {
   useEffect(() => {
     if (!videoRef.current) return;
 
-    if (isInView) {
-      videoRef.current?.play();
+    if (isActive) {
+      videoRef.current.play().catch(() => {});
     } else {
-      videoRef.current?.pause();
+      videoRef.current.pause();
     }
-  }, [isInView]);
+  }, [isActive]);
 
   return (
-    <div ref={containerRef} id={video.id} className="relative w-screen h-screen overflow-hidden">
+    <div
+      ref={containerRef}
+      id={video.id}
+      className="bg-black relative w-screen h-screen overflow-hidden"
+    >
       <motion.div className="relative w-screen h-screen" style={{ y: yTemplate }}>
         <video
           ref={videoRef}
           src={video.source}
           muted
           loop
-          className="absolute w-full h-full object-cover opacity-40"
+          className="absolute w-full h-full object-cover opacity-80"
         ></video>
       </motion.div>
-
-      <div ref={viewRef} className="absolute inset-0 w-full h-full pointer-events-none" />
 
       <div
         id={`${video.id}-fs-icon`}
