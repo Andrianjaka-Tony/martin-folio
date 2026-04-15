@@ -35,3 +35,36 @@ body {
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
 }
+
+@keyframes fade-out {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: scale(0.5);
+    filter: brightness(0.1);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    clip-path: polygon(0% 100%, 100% 100%, 100% 100%, 0% 100%);
+    transform: translateY(20vh);
+  }
+
+  to {
+    clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
+    transform: translateY(0);
+  }
+}
+
+::view-transition-old(root) {
+  will-change: transform, filter;
+  animation: 1.1s cubic-bezier(0.48, 0.02, 0.16, 1.01) both fade-out;
+}
+
+::view-transition-new(root) {
+  will-change: clip-path, transform;
+  animation: 1.1s cubic-bezier(0.48, 0.02, 0.16, 1.01) both fade-in;
+}

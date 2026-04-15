@@ -6,7 +6,7 @@ import { createContext, useContext, useState } from "react";
 type SidebarContextType = {
   isOpened: boolean;
   open: () => void;
-  close: () => void;
+  close: (onComplete?: () => void) => void;
 };
 
 const sidebarContextDefaultValue: SidebarContextType = {
@@ -24,9 +24,9 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
     setIsOpened(true);
     animateInSidebar();
   };
-  const close = () => {
+  const close = (onComplete?: () => void) => {
     setIsOpened(false);
-    animateOutSidebar();
+    animateOutSidebar(onComplete);
   };
 
   return (

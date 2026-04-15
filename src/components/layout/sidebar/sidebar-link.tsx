@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { MouseEvent, ReactNode, useRef } from "react";
+import { MouseEvent, ReactNode, useEffect, useRef } from "react";
 
 import gsap from "gsap";
 
@@ -26,8 +26,21 @@ export function SidebarLink({
   const lineSelector = `#${id} div`;
 
   const isActive = category === currentCategory;
+  const isFirstRender = useRef(true);
 
-  const opacity = isActive ? 1 : 0.4;
+  // GSAP is the single source of truth for opacity and underline position
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      gsap.set(selector, { opacity: isActive ? 1 : 0.4 });
+      gsap.set(lineSelector, { x: isActive ? "0%" : "-101%" });
+      return;
+    }
+
+    gsap.killTweensOf([selector, lineSelector]);
+    gsap.to(selector, { opacity: isActive ? 1 : 0.4, duration: 0.3, ease: "power2.inOut" });
+    gsap.to(lineSelector, { x: isActive ? "0%" : "-101%", duration: 0.4, ease: "expo.inOut" });
+  }, [isActive]);
 
   const handleClick = (event: MouseEvent) => {
     event.preventDefault();
@@ -39,36 +52,18 @@ export function SidebarLink({
   const handleMouseEnter = () => {
     if (isActive) return;
 
-    gsap.to(selector, {
-      opacity: 1,
-      duration: 0.4,
-      ease: "expo.inOut",
-    });
-
-    gsap.set(lineSelector, { x: "-101%" });
+    gsap.to(selector, { opacity: 1, duration: 0.4, ease: "expo.inOut" });
     gsap.killTweensOf(lineSelector);
-    gsap.to(lineSelector, {
-      x: 0,
-      duration: 0.4,
-      ease: "expo.inOut",
-    });
+    gsap.set(lineSelector, { x: "-101%" });
+    gsap.to(lineSelector, { x: 0, duration: 0.4, ease: "expo.inOut" });
   };
 
   const handleMouseLeave = () => {
     if (isActive) return;
 
-    gsap.to(selector, {
-      opacity: 0.4,
-      duration: 0.4,
-      ease: "expo.inOut",
-    });
-
+    gsap.to(selector, { opacity: 0.4, duration: 0.4, ease: "expo.inOut" });
     gsap.killTweensOf(lineSelector);
-    gsap.to(lineSelector, {
-      x: "101%",
-      duration: 0.4,
-      ease: "expo.inOut",
-    });
+    gsap.to(lineSelector, { x: "101%", duration: 0.4, ease: "expo.inOut" });
   };
 
   return (
@@ -80,13 +75,9 @@ export function SidebarLink({
       onMouseLeave={handleMouseLeave}
       href="#"
       className="relative block pb-0.5 overflow-x-hidden"
-      style={{ opacity }}
     >
       {children}
-      <div
-        className="absolute bottom-0 left-0 w-full h-px bg-black"
-        style={{ transform: `translateX(${isActive ? "0%" : "-101%"})` }}
-      />
+      <div className="absolute bottom-0 left-0 w-full h-px bg-black" />
     </Link>
   );
 }

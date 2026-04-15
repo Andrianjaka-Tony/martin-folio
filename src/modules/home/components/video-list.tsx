@@ -1,6 +1,6 @@
 "use client";
 
-import { PROJECTS } from "@/data/projects.data";
+import { PROJECTS as P } from "@/data/projects.data";
 import { useScrollStop } from "@/hooks/use-scroll-stop";
 import { VideoPlayer } from "@/modules/home/components/video-player";
 import { VideoProject } from "@/types/project.type";
@@ -9,6 +9,8 @@ import { useScroll } from "motion/react";
 import { useRef } from "react";
 
 export function VideoList() {
+  const PROJECTS = P.filter((project) => project.type === "video");
+
   const ref = useRef(null);
   const lenis = useLenis();
 

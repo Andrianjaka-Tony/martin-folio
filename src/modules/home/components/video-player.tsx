@@ -33,6 +33,14 @@ export function VideoPlayer({ video }: Props) {
       duration: 0.6,
       ease: "power3.inOut",
     });
+    gsap.to(`#${video.id}-fs-icon` || null, {
+      opacity: 0,
+      duration: 0.6,
+      ease: "power3.inOut",
+      onComplete: () => {
+        gsap.set(`#${video.id}-fs-icon` || null, { display: "none" });
+      },
+    });
   };
 
   const exitFullScreen = () => {
@@ -41,6 +49,16 @@ export function VideoPlayer({ video }: Props) {
       opacity: 0.4,
       duration: 0.6,
       ease: "power3.inOut",
+    });
+    gsap.set(`#${video.id}-fs-icon` || null, {
+      display: "block",
+      onComplete: () => {
+        gsap.to(`#${video.id}-fs-icon` || null, {
+          opacity: 1,
+          duration: 0.6,
+          ease: "power3.inOut",
+        });
+      },
     });
   };
 
@@ -76,7 +94,10 @@ export function VideoPlayer({ video }: Props) {
 
       <div ref={viewRef} className="absolute inset-0 w-full h-full pointer-events-none" />
 
-      <div className="absolute bottom-3 left-4 tracking-tight uppercase text-2xl">
+      <div
+        id={`${video.id}-fs-icon`}
+        className="absolute bottom-3 left-4 tracking-tight uppercase text-2xl"
+      >
         <FullScreenIcon onClick={toggleFullScreen} className="h-6 w-6 cursor-pointer!" />
       </div>
     </div>

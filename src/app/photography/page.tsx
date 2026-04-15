@@ -1,5 +1,6 @@
-import { PhotographyPage } from "@/modules/photography/photography.page";
+import { PhotographyOptim } from "@/modules/photography/photography.optim";
+// import { PhotographyPage } from "@/modules/photography/photography.page";
 
 export default function Photography() {
-  return <PhotographyPage />;
+  return <PhotographyOptim />;
 }
