@@ -42,6 +42,9 @@ export function animateOutSidebar(onComplete?: () => void) {
     clipPath: "polygon(100% 0%, 100% 0%, 100% 100%, 100% 100%)",
     ease: "power3.inOut",
     duration: 0.8,
-    onComplete,
+    onComplete: () => {
+      gsap.set("#all-projects-modal .project-card", { opacity: 0 });
+      onComplete?.();
+    },
   });
 }
