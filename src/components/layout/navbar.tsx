@@ -1,4 +1,7 @@
-import Link from "next/link";
+"use client";
+
+import { Link } from "next-view-transitions";
+import { usePathname } from "next/navigation";
 
 export function Navbar() {
   return (
@@ -15,13 +18,31 @@ export function Navbar() {
         </div>
       </div>
 
-      <div className="h-fit flex items-center gap-4">
-        <Link href="#" className="opacity-40">
-          Photography
-        </Link>
-        <div className="bg-white/20 w-6 h-3 rounded-full"></div>
-        <Link href="#">Films</Link>
-      </div>
+      <NavbarLinks />
     </nav>
+  );
+}
+
+function NavbarLinks() {
+  return (
+    <div className="h-fit flex items-center gap-4">
+      <ConditionalLink href="/photography">Photography</ConditionalLink>
+      <div className="bg-white/20 w-6 h-3 rounded-full"></div>
+      <ConditionalLink href="/">Films</ConditionalLink>
+    </div>
+  );
+}
+
+function ConditionalLink({ href, children }: { href: string; children: React.ReactNode }) {
+  const pathname = usePathname();
+
+  if (pathname === href) {
+    return <span>{children}</span>;
+  }
+
+  return (
+    <Link href={href} className="opacity-40 duration-200 hover:opacity-100">
+      {children}
+    </Link>
   );
 }
