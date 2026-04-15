@@ -14,8 +14,9 @@ import { SIDEBAR_ITEMS } from "@/components/layout/sidebar/sidebar.data";
 type SidebarItemsProps = {
   category: SidebarCategory;
   changeCategory: (category: SidebarCategory) => void;
+  resetCategory: () => void;
 };
-export function SidebarLinks({ category: currentCategory, changeCategory }: SidebarItemsProps) {
+export function SidebarLinks({ category: currentCategory, changeCategory, resetCategory }: SidebarItemsProps) {
   const { close } = useSidebar();
 
   return (
@@ -37,7 +38,7 @@ export function SidebarLinks({ category: currentCategory, changeCategory }: Side
         href="#"
         onClick={(e) => {
           e.preventDefault();
-          close();
+          close(resetCategory);
         }}
       >
         <X className="nav-item h-4 w-4 cursor-pointer!" style={{ opacity: 0 }} strokeWidth={1} />
