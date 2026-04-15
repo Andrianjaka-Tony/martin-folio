@@ -13,16 +13,12 @@ export function Sidebar() {
   const [currentCategory, setCurrentCategory] = useState<SidebarCategory>("all");
 
   const changeCategory = (category: SidebarCategory) => {
-    gsap.to("#sidebar-grid", {
+    gsap.to("#sidebar-grid .project-card", {
       opacity: 0,
       duration: 0.3,
-      onComplete: () => {
-        setCurrentCategory(category);
-        gsap.set("#sidebar-grid", {
-          opacity: 1,
-          duration: 0.3,
-        });
-      },
+      stagger: { each: 0.05 },
+      ease: "power3.inOut",
+      onComplete: () => setCurrentCategory(category),
     });
   };
 
@@ -34,7 +30,11 @@ export function Sidebar() {
         style={{ clipPath: "polygon(100% 0%, 100% 0%, 100% 100%, 100% 100%)" }}
       >
         <SmoothZone className="py-2.5 px-4 pb-25 h-full w-full overflow-y-scroll">
-          <SidebarLinks category={currentCategory} changeCategory={changeCategory} />
+          <SidebarLinks
+            category={currentCategory}
+            changeCategory={changeCategory}
+            resetCategory={() => setCurrentCategory("all")}
+          />
           <SidebarGrid category={currentCategory} />
         </SmoothZone>
         <SidebarFooter />
