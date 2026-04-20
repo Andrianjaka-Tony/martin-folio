@@ -8,13 +8,15 @@ import { FullScreenIcon } from "@/components/icons/full-screen.icon";
 
 import { VideoProject } from "@/types/project.type";
 import { useFullScreen } from "@/providers/full-screen.provider";
+import { getAsset } from "@/lib/preload-assets";
 
 type Props = { video: VideoProject; isActive: boolean };
 export function VideoPlayer({ video, isActive }: Props) {
   const { isFullScreen, startFullScreen, stopFullScreen } = useFullScreen();
 
   const containerRef = useRef(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const videoSlotRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
 
   const { scrollYProgress: progress } = useScroll({
     target: containerRef,
@@ -68,6 +70,32 @@ export function VideoPlayer({ video, isActive }: Props) {
   };
 
   useEffect(() => {
+    const slot = videoSlotRef.current;
+    if (!slot) return;
+
+    const cached = getAsset(video.source) as HTMLVideoElement | null;
+    const el = cached ?? document.createElement("video");
+
+    if (!cached) {
+      el.src = video.source;
+      el.preload = "auto";
+    }
+    el.muted = true;
+    el.loop = true;
+    el.playsInline = true;
+    el.className = "absolute w-full h-full object-cover opacity-40";
+
+    slot.appendChild(el);
+    videoRef.current = el;
+
+    return () => {
+      el.pause();
+      if (el.parentNode === slot) slot.removeChild(el);
+      videoRef.current = null;
+    };
+  }, [video.source]);
+
+  useEffect(() => {
     if (!videoRef.current) return;
 
     if (isActive) {
@@ -84,13 +112,7 @@ export function VideoPlayer({ video, isActive }: Props) {
       className="bg-black relative w-screen h-screen overflow-hidden"
     >
       <motion.div className="relative w-screen h-screen" style={{ y: yTemplate }}>
-        <video
-          ref={videoRef}
-          src={video.source}
-          muted
-          loop
-          className="absolute w-full h-full object-cover opacity-80"
-        ></video>
+        <div ref={videoSlotRef} className="absolute inset-0 w-full h-full" />
       </motion.div>
 
       <div
