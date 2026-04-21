@@ -22,6 +22,7 @@ export function FullScreenProvider({ children }: { children: React.ReactNode }) 
 
   const startFullScreen = () => {
     setIsFullScreen(true);
+    document.body.style.overflow = "hidden";
     gsap.to("#navbar, #bottom-navbar", {
       opacity: 0,
       duration: 0.3,
@@ -36,6 +37,7 @@ export function FullScreenProvider({ children }: { children: React.ReactNode }) 
 
   const stopFullScreen = () => {
     setIsFullScreen(false);
+    document.body.style.overflow = "";
     gsap.set("#navbar, #bottom-navbar", { display: "flex" });
     gsap.to("#navbar, #bottom-navbar", {
       opacity: 1,

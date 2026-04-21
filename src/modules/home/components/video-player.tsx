@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { motion, useMotionTemplate, useScroll, useTransform } from "motion/react";
 
 import { FullScreenIcon } from "@/components/icons/full-screen.icon";
+import { VideoController } from "@/modules/home/components/video-controller";
 
 import { VideoProject } from "@/types/project.type";
 import { useFullScreen } from "@/providers/full-screen.provider";
@@ -13,6 +14,7 @@ import { getAsset } from "@/lib/preload-assets";
 type Props = { video: VideoProject; isActive: boolean };
 export function VideoPlayer({ video, isActive }: Props) {
   const { isFullScreen, startFullScreen, stopFullScreen } = useFullScreen();
+  const [showController, setShowController] = useState(false);
 
   const containerRef = useRef(null);
   const videoSlotRef = useRef<HTMLDivElement>(null);
@@ -27,43 +29,33 @@ export function VideoPlayer({ video, isActive }: Props) {
 
   const enterFullScreen = () => {
     startFullScreen();
-    gsap.to(videoRef.current, {
-      opacity: 1,
-      duration: 0.6,
-      ease: "power3.inOut",
-    });
-    gsap.to(`#${video.id}-fs-icon` || null, {
+    setShowController(true);
+    if (videoRef.current) {
+      videoRef.current.muted = false;
+      videoRef.current.volume = 0;
+      gsap.to(videoRef.current, { volume: 1, duration: 0.6, ease: "power3.inOut" });
+    }
+    gsap.to(videoRef.current, { opacity: 1, duration: 0.6, ease: "power3.inOut" });
+    gsap.to(`#${video.id}-fs-icon`, {
       opacity: 0,
       duration: 0.6,
       ease: "power3.inOut",
-      onComplete: () => {
-        gsap.set(`#${video.id}-fs-icon` || null, { display: "none" });
-      },
+      onComplete: () => { gsap.set(`#${video.id}-fs-icon`, { display: "none" }); },
     });
   };
 
-  const exitFullScreen = () => {
-    stopFullScreen();
-    gsap.to(videoRef.current, {
-      opacity: 0.4,
-      duration: 0.6,
-      ease: "power3.inOut",
-    });
-    gsap.set(`#${video.id}-fs-icon` || null, {
-      display: "block",
-      onComplete: () => {
-        gsap.to(`#${video.id}-fs-icon` || null, {
-          opacity: 1,
-          duration: 0.6,
-          ease: "power3.inOut",
-        });
-      },
-    });
+  // Called in VideoController's onComplete — visual cleanup only, stopFullScreen already fired
+  const handleControllerClose = () => {
+    setShowController(false);
+    gsap.set(`#${video.id}-fs-icon`, { display: "block" });
+    gsap.to(`#${video.id}-fs-icon`, { opacity: 1, duration: 0.5, ease: "power3.inOut" });
   };
 
   const toggleFullScreen = () => {
     if (isFullScreen) {
-      exitFullScreen();
+      if (videoRef.current) videoRef.current.muted = true;
+      stopFullScreen();
+      handleControllerClose();
     } else {
       enterFullScreen();
     }
@@ -114,6 +106,10 @@ export function VideoPlayer({ video, isActive }: Props) {
       <motion.div className="relative w-screen h-screen" style={{ y: yTemplate }}>
         <div ref={videoSlotRef} className="absolute inset-0 w-full h-full" />
       </motion.div>
+
+      {showController && (
+        <VideoController video={video} videoRef={videoRef} onClose={handleControllerClose} />
+      )}
 
       <div
         id={`${video.id}-fs-icon`}

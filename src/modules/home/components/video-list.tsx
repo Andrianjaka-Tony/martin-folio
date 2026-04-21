@@ -6,6 +6,7 @@ import { VideoProject } from "@/types/project.type";
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { CustomEase } from "gsap/CustomEase";
+import { useFullScreen } from "@/providers/full-screen.provider";
 
 gsap.registerPlugin(CustomEase);
 CustomEase.create("vt", "M0,0 C0.48,0.02 0.16,1.01 1,1");
@@ -74,9 +75,16 @@ export function VideoList() {
   const currentIndexRef = useRef(0);
   const isAnimating = useRef(false);
   const videoRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const { isFullScreen } = useFullScreen();
+  const isFullScreenRef = useRef(isFullScreen);
+
+  useEffect(() => {
+    isFullScreenRef.current = isFullScreen;
+  }, [isFullScreen]);
 
   useEffect(() => {
     const onWheel = (e: WheelEvent) => {
+      if (isFullScreenRef.current) return;
       if (isAnimating.current) return;
       if (Math.abs(e.deltaY) < 5) return;
 
