@@ -3,6 +3,22 @@
 import gsap from "gsap";
 
 export function animateInSidebar() {
+  const sidebarWidth = document.getElementById("all-projects-modal")?.offsetWidth ?? 0;
+  gsap.set("#video-list", { willChange: "width" });
+  gsap.to("#video-list", {
+    width: window.innerWidth - sidebarWidth,
+    ease: "power4.inOut",
+    duration: 1,
+  });
+  const indicatorRight = document.getElementById("video-indicator")?.getBoundingClientRect().right ?? 0;
+  const sidebarLeft = window.innerWidth - sidebarWidth;
+  const shift = indicatorRight - sidebarLeft + 16;
+  gsap.to("#video-indicator", {
+    x: -Math.max(0, shift),
+    ease: "power4.inOut",
+    duration: 1,
+  });
+
   gsap.to("#all-projects-modal", {
     clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)",
     ease: "power4.inOut",
@@ -38,6 +54,17 @@ export function animateOutSidebar(onComplete?: () => void) {
       duration: 0.3,
     },
   );
+  gsap.to("#video-list", {
+    width: window.innerWidth,
+    ease: "power3.inOut",
+    duration: 0.8,
+    onComplete: () => gsap.set("#video-list", { clearProps: "width,willChange" }),
+  });
+  gsap.to("#video-indicator", {
+    x: 0,
+    ease: "power3.inOut",
+    duration: 0.8,
+  });
   gsap.to("#all-projects-modal", {
     clipPath: "polygon(100% 0%, 100% 0%, 100% 100%, 100% 100%)",
     ease: "power3.inOut",
