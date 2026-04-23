@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { CustomEase } from "gsap/CustomEase";
 import { useFullScreen } from "@/providers/full-screen.provider";
+import { useVideoNav } from "@/providers/video-nav.provider";
 
 gsap.registerPlugin(CustomEase);
 CustomEase.create("vt", "M0,0 C0.48,0.02 0.16,1.01 1,1");
@@ -31,7 +32,11 @@ function animateOutDown(el: HTMLElement, onComplete: () => void) {
 
 function animateInDown(el: HTMLElement) {
   // ✏️ entrée — direction bas
-  gsap.set(el, { clipPath: "polygon(0% 100%, 100% 100%, 100% 100%, 0% 100%)", y: "20vh", filter: "blur(50px)" });
+  gsap.set(el, {
+    clipPath: "polygon(0% 100%, 100% 100%, 100% 100%, 0% 100%)",
+    y: "20vh",
+    filter: "blur(50px)",
+  });
   gsap.to(el, {
     clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)",
     y: 0,
@@ -58,7 +63,11 @@ function animateOutUp(el: HTMLElement, onComplete: () => void) {
 
 function animateInUp(el: HTMLElement) {
   // ✏️ entrée — direction haut
-  gsap.set(el, { clipPath: "polygon(0% 0%, 100% 0%, 100% 0%, 0% 0%)", y: "-20vh", filter: "blur(50px)" });
+  gsap.set(el, {
+    clipPath: "polygon(0% 0%, 100% 0%, 100% 0%, 0% 0%)",
+    y: "-20vh",
+    filter: "blur(50px)",
+  });
   gsap.to(el, {
     clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)",
     y: 0,
@@ -77,6 +86,7 @@ export function VideoList() {
   const videoRefs = useRef<(HTMLDivElement | null)[]>([]);
   const { isFullScreen } = useFullScreen();
   const isFullScreenRef = useRef(isFullScreen);
+  const { navigate } = useVideoNav();
 
   useEffect(() => {
     isFullScreenRef.current = isFullScreen;
@@ -120,6 +130,8 @@ export function VideoList() {
         }, 200);
       };
 
+      navigate(PROJECTS[next] as VideoProject, dir as 1 | -1);
+
       if (dir > 0) {
         animateOutDown(currentEl, onComplete);
         animateInDown(nextEl);
@@ -134,7 +146,7 @@ export function VideoList() {
   }, []);
 
   return (
-    <main className="relative w-screen h-screen overflow-hidden">
+    <main id="video-list" className="relative w-screen h-screen overflow-hidden">
       {PROJECTS.map((project, i) => (
         <div
           key={project.id}
