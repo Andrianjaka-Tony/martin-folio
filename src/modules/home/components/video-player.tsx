@@ -9,11 +9,13 @@ import { VideoController } from "@/modules/home/components/video-controller";
 
 import { VideoProject } from "@/types/project.type";
 import { useFullScreen } from "@/providers/full-screen.provider";
+import { useSidebar } from "@/providers/sidebar.provider";
 import { getAsset } from "@/lib/preload-assets";
 
 type Props = { video: VideoProject; isActive: boolean };
 export function VideoPlayer({ video, isActive }: Props) {
   const { isFullScreen, startFullScreen, stopFullScreen } = useFullScreen();
+  const { close: closeSidebar } = useSidebar();
   const [showController, setShowController] = useState(false);
 
   const containerRef = useRef(null);
@@ -28,6 +30,7 @@ export function VideoPlayer({ video, isActive }: Props) {
   const yTemplate = useMotionTemplate`${y}vh`;
 
   const enterFullScreen = () => {
+    closeSidebar();
     startFullScreen();
     setShowController(true);
     if (videoRef.current) {
@@ -40,7 +43,9 @@ export function VideoPlayer({ video, isActive }: Props) {
       opacity: 0,
       duration: 0.6,
       ease: "power3.inOut",
-      onComplete: () => { gsap.set(`#${video.id}-fs-icon`, { display: "none" }); },
+      onComplete: () => {
+        gsap.set(`#${video.id}-fs-icon`, { display: "none" });
+      },
     });
   };
 
@@ -101,9 +106,9 @@ export function VideoPlayer({ video, isActive }: Props) {
     <div
       ref={containerRef}
       id={video.id}
-      className="bg-black relative w-screen h-screen overflow-hidden"
+      className="bg-black relative w-full h-full overflow-hidden"
     >
-      <motion.div className="relative w-screen h-screen" style={{ y: yTemplate }}>
+      <motion.div className="relative w-full h-full" style={{ y: yTemplate }}>
         <div ref={videoSlotRef} className="absolute inset-0 w-full h-full" />
       </motion.div>
 
