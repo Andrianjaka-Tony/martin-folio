@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { SidebarProvider } from "@/providers/sidebar.provider";
+import { VideoNavProvider } from "@/providers/video-nav.provider";
 import { LoadingProvider, PageGate } from "@/providers/loading.provider";
 import { Navbar } from "@/components/layout/navbar";
 import { BottomNav } from "@/components/layout/bottom-nav";
@@ -23,12 +24,14 @@ export default function RootLayout({
       <html lang="en" className={`h-full antialiased`}>
         <body className="min-h-full flex flex-col">
           <LoadingProvider>
-            <SidebarProvider>
-              <Navbar />
-              <BottomNav />
-              <Sidebar />
-              <PageGate>{children}</PageGate>
-            </SidebarProvider>
+            <VideoNavProvider>
+              <SidebarProvider>
+                <Navbar />
+                <BottomNav />
+                <Sidebar />
+                <PageGate>{children}</PageGate>
+              </SidebarProvider>
+            </VideoNavProvider>
           </LoadingProvider>
         </body>
       </html>
