@@ -58,7 +58,7 @@ export function animateOutSidebar(onComplete?: () => void) {
     width: window.innerWidth,
     ease: "power3.inOut",
     duration: 0.8,
-    onComplete: () => gsap.set("#video-list", { clearProps: "width,willChange" }),
+    onComplete: () => { gsap.set("#video-list", { clearProps: "width,willChange" }); },
   });
   gsap.to("#video-indicator", {
     x: 0,
