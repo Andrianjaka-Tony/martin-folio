@@ -55,17 +55,33 @@ function loadVideo(src: string): Promise<HTMLVideoElement> {
     video.muted = true;
     video.playsInline = true;
 
+    let resolved = false;
+
     const done = () => {
+      if (resolved) return;
+      resolved = true;
       clearTimeout(timeout);
+      video.removeEventListener("timeupdate", done);
+      video.pause();
+      video.currentTime = 0;
       assetCache.set(src, video);
       resolve(video);
     };
 
     const timeout = setTimeout(done, VIDEO_TIMEOUT_MS);
 
-    video.oncanplay = done;
+    // Wait for an actual frame to be rendered before resolving
+    video.addEventListener("timeupdate", done);
+
+    video.oncanplay = () => {
+      video.play().catch(done);
+    };
+
     video.onerror = () => {
+      if (resolved) return;
+      resolved = true;
       clearTimeout(timeout);
+      video.removeEventListener("timeupdate", done);
       reject(new Error(`Failed to load video: ${src}`));
     };
     video.src = src;
