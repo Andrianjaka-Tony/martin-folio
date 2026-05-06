@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { VideoProject } from "@/types/project.type";
 import { useFullScreen } from "@/providers/full-screen.provider";
+import { Menos15Icon } from "@/components/icons/menos-15.icon";
+import { Plus15Icon } from "@/components/icons/plus-15.icon";
 
 type Props = {
   video: VideoProject;
@@ -221,14 +223,25 @@ export function VideoController({ video, videoRef, onClose }: Props) {
       <div ref={wrapperRef} className="absolute inset-0" style={{ opacity: 0 }}>
         <div className="absolute inset-0 bg-black/40" />
 
+        {/* Video title */}
+        <div className="absolute top-0 left-0 py-3 px-4 z-10 text-xs tracking-tight uppercase text-left">
+          {video.title}
+        </div>
+
         {/* Mute/Unmute — top left */}
-        <div className="absolute top-0 left-0 py-3 px-4 z-10">
-          <button className="block text-xs tracking-tight uppercase text-left" onClick={toggleMute}>
+        <div className="absolute bottom-0 right-0 py-3 px-4 z-10">
+          <button
+            className="block text-xs tracking-tight uppercase text-right"
+            onClick={toggleMute}
+          >
             <span className="relative block overflow-hidden leading-none">
-              <span ref={unmuteRef} className="block leading-none">
+              <span ref={unmuteRef} className="block leading-none cursor-pointer!">
                 Unmute
               </span>
-              <span ref={muteRef} className="absolute top-0 left-0 w-full leading-none">
+              <span
+                ref={muteRef}
+                className="absolute top-0 left-0 w-full leading-none cursor-pointer!"
+              >
                 Mute
               </span>
             </span>
@@ -237,7 +250,10 @@ export function VideoController({ video, videoRef, onClose }: Props) {
 
         {/* Close — top right */}
         <div className="absolute top-0 right-0 py-1.5 px-4 z-10">
-          <button className="text-xs tracking-tight uppercase" onClick={handleClose}>
+          <button
+            className="text-xs tracking-tight uppercase cursor-pointer!"
+            onClick={handleClose}
+          >
             Close
           </button>
         </div>
@@ -245,10 +261,13 @@ export function VideoController({ video, videoRef, onClose }: Props) {
         {/* Play/pause hint — center */}
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
           <div className="relative overflow-hidden leading-none text-sm tracking-tight uppercase text-center">
-            <span ref={pauseRef} className="block leading-none">
+            <span ref={pauseRef} className="block leading-none cursor-pointer!">
               Pause
             </span>
-            <span ref={playRef} className="absolute top-0 left-0 w-full leading-none">
+            <span
+              ref={playRef}
+              className="absolute top-0 left-0 w-full leading-none cursor-pointer!"
+            >
               Play
             </span>
           </div>
@@ -262,7 +281,7 @@ export function VideoController({ video, videoRef, onClose }: Props) {
           {/* Progress bar */}
           <div
             ref={progressBarRef}
-            className="w-full h-0.5 bg-white/15 rounded-full overflow-hidden cursor-pointer"
+            className="w-full h-0.5 bg-white/15 rounded-full overflow-hidden cursor-pointer!"
             onMouseDown={(e) => {
               setIsDragging(true);
               seekToClientX(e.clientX);
@@ -270,35 +289,34 @@ export function VideoController({ video, videoRef, onClose }: Props) {
             onClick={(e) => seekToClientX(e.clientX)}
           >
             <div
-              className="h-full bg-white rounded-full"
+              className="h-full bg-white rounded-full cursor-pointer!"
               style={{
                 width: `${progress}%`,
-                transition: isDragging ? "none" : "width 0.1s linear",
+                transition: isDragging ? "none" : "width 0.2s linear",
               }}
             />
           </div>
 
-          {/* Title + seek buttons */}
+          {/* seek buttons */}
           <div className="flex justify-between items-center">
-            <span className="text-xs tracking-tight uppercase">{video.title}</span>
             <div className="flex items-center gap-3">
               <button
-                className="text-xs tracking-tight uppercase"
+                className="cursor-pointer!"
                 onClick={(e) => {
                   e.stopPropagation();
-                  if (videoRef.current) videoRef.current.currentTime -= 10;
+                  if (videoRef.current) videoRef.current.currentTime -= 15;
                 }}
               >
-                -10
+                <Menos15Icon />
               </button>
               <button
-                className="text-xs tracking-tight uppercase"
+                className="cursor-pointer!"
                 onClick={(e) => {
                   e.stopPropagation();
-                  if (videoRef.current) videoRef.current.currentTime += 10;
+                  if (videoRef.current) videoRef.current.currentTime += 15;
                 }}
               >
-                +10
+                <Plus15Icon />
               </button>
             </div>
           </div>
