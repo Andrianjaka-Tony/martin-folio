@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { DelimitedText } from "@/components/shared/delimited-text";
 import { useSidebar } from "@/providers/sidebar.provider";
@@ -13,6 +13,14 @@ const PROJECTS = P.filter((p) => p.type === "video") as VideoProject[];
 const DELAY_AFTER_LOADER = 0.9;
 const DELAY_DEFAULT = 0.2;
 
+type AnimParams = {
+  outgoingClipEnd: string;
+  incomingClipStart: string;
+  outgoingTextY: string;
+  incomingTextY: string;
+  targetVideo: VideoProject;
+};
+
 export function BottomNav() {
   const { open } = useSidebar();
   const { isLoading } = useLoading();
@@ -20,7 +28,14 @@ export function BottomNav() {
   const loaderWasShown = useRef(isLoading);
 
   const [displayedVideo, setDisplayedVideo] = useState<VideoProject>(PROJECTS[0]);
-  const firstElRef = useRef<HTMLDivElement>(null);
+  const [nextVideo, setNextVideo] = useState<VideoProject | null>(null);
+
+  const isAnimating = useRef(false);
+  const animParams = useRef<AnimParams | null>(null);
+  const outgoingImgRef = useRef<HTMLImageElement>(null);
+  const incomingImgRef = useRef<HTMLImageElement>(null);
+  const outgoingTextRef = useRef<HTMLDivElement>(null);
+  const incomingTextRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (isLoading) return;
@@ -34,22 +49,66 @@ export function BottomNav() {
 
   useEffect(() => {
     if (navVideo.id === displayedVideo.id) return;
+    if (isAnimating.current) return;
 
-    gsap.killTweensOf(firstElRef.current);
-    gsap.to(firstElRef.current, {
-      opacity: 0,
-      duration: 0.3,
-      ease: "power3.inOut",
-      onComplete: () => {
-        setDisplayedVideo(navVideo);
-        gsap.to(firstElRef.current, {
-          opacity: 1,
-          duration: 0.3,
-          ease: "power3.inOut",
-        });
+    const currentIndex = PROJECTS.findIndex((p) => p.id === displayedVideo.id);
+    const nextIndex = PROJECTS.findIndex((p) => p.id === navVideo.id);
+    const goingForward = nextIndex > currentIndex;
+
+    animParams.current = {
+      outgoingClipEnd: goingForward ? "inset(0% 0% 100% 0%)" : "inset(100% 0% 0% 0%)",
+      incomingClipStart: goingForward ? "inset(100% 0% 0% 0%)" : "inset(0% 0% 100% 0%)",
+      outgoingTextY: goingForward ? "-150%" : "150%",
+      incomingTextY: goingForward ? "150%" : "-150%",
+      targetVideo: navVideo,
+    };
+
+    isAnimating.current = true;
+    setNextVideo(navVideo);
+  }, [navVideo, displayedVideo]);
+
+  // Runs after React updates the DOM with the new displayedVideo — safe to reset transforms here
+  useLayoutEffect(() => {
+    gsap.set(outgoingTextRef.current, { y: 0 });
+    gsap.set(outgoingImgRef.current, { clearProps: "clipPath" });
+  }, [displayedVideo]);
+
+  useLayoutEffect(() => {
+    if (!nextVideo || !animParams.current) return;
+    const { outgoingClipEnd, incomingClipStart, outgoingTextY, incomingTextY, targetVideo } =
+      animParams.current;
+
+    gsap.fromTo(
+      outgoingImgRef.current,
+      { clipPath: "inset(0% 0% 0% 0%)" },
+      { clipPath: outgoingClipEnd, duration: 0.6, delay: 0.2, ease: "power3.inOut" },
+    );
+    gsap.fromTo(
+      outgoingTextRef.current,
+      { y: "0%" },
+      { y: outgoingTextY, duration: 0.6, delay: 0.2, ease: "power3.inOut" },
+    );
+    gsap.fromTo(
+      incomingImgRef.current,
+      { clipPath: incomingClipStart },
+      { clipPath: "inset(0% 0% 0% 0%)", duration: 0.6, delay: 0.2, ease: "power3.inOut" },
+    );
+    gsap.fromTo(
+      incomingTextRef.current,
+      { y: incomingTextY },
+      {
+        y: "0%",
+        duration: 0.6,
+        delay: 0.2,
+        ease: "power3.inOut",
+        onComplete: () => {
+          setDisplayedVideo(targetVideo);
+          setNextVideo(null);
+          isAnimating.current = false;
+        },
       },
-    });
-  }, [navVideo]);
+    );
+  }, [nextVideo]);
 
   return (
     <nav
@@ -59,27 +118,49 @@ export function BottomNav() {
     >
       <div
         id="video-indicator"
-        ref={firstElRef}
-        className="bg-white/10 p-2 h-full flex items-center backgrop-blured"
+        className="w-fit bg-white/10 p-2 h-full flex items-center backgrop-blured cursor-pointer! transition-colors duration-200 hover:bg-white/20"
       >
-        <img
-          className="h-full w-fit object-cover aspect-[1.5]"
-          src={displayedVideo.placeholder}
-          alt={displayedVideo.title}
-        />
-        <div className="px-10">
-          <DelimitedText>{displayedVideo.title}</DelimitedText>
+        <div className="relative h-full" style={{ aspectRatio: "1.5" }}>
+          <img
+            ref={outgoingImgRef}
+            className="h-full w-full object-cover"
+            src={displayedVideo.placeholder}
+            alt={displayedVideo.title}
+          />
+          {nextVideo && (
+            <img
+              ref={incomingImgRef}
+              className="absolute inset-0 h-full w-full object-cover"
+              src={nextVideo.placeholder}
+              alt={nextVideo.title}
+            />
+          )}
+        </div>
+
+        {/* py-0.5 px-2 accommodates DelimitedText brackets that extend ~2px top/bottom and ~7px left/right */}
+        <div className="w-48 flex items-center justify-center overflow-hidden relative py-0.5 px-2">
+          <div ref={outgoingTextRef}>
+            <DelimitedText className="cursor-pointer!">{displayedVideo.title}</DelimitedText>
+          </div>
+          {nextVideo && (
+            <div
+              ref={incomingTextRef}
+              className="absolute inset-0 flex items-center justify-center"
+            >
+              <DelimitedText className="cursor-pointer!">{nextVideo.title}</DelimitedText>
+            </div>
+          )}
         </div>
       </div>
 
       <div
         onClick={open}
-        className="bg-white/10 px-4 h-full flex items-center backgrop-blured cursor-pointer!"
+        className="bg-white/10 px-8 h-full flex items-center backgrop-blured cursor-pointer! duration-200 hover:bg-white/20"
       >
-        <DelimitedText>All projects</DelimitedText>
+        <DelimitedText className="cursor-pointer!">All projects</DelimitedText>
       </div>
-      <div className="bg-white/10 px-4 h-full flex items-center backgrop-blured">
-        <DelimitedText>Contact</DelimitedText>
+      <div className="bg-white/10 px-8 h-full flex items-center backgrop-blured cursor-pointer! duration-200 hover:bg-white/20">
+        <DelimitedText className="cursor-pointer!">Contact</DelimitedText>
       </div>
     </nav>
   );
