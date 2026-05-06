@@ -1,6 +1,6 @@
 "use client";
 
-import { Link } from "next-view-transitions";
+import { Link, useTransitionRouter } from "next-view-transitions";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
@@ -53,9 +53,46 @@ function NavbarLinks() {
   return (
     <div className="h-fit flex items-center gap-4">
       <ConditionalLink href="/photography">Photography</ConditionalLink>
-      <div className="bg-white/20 w-6 h-3 rounded-full"></div>
+      <NavbarToggle />
       <ConditionalLink href="/">Films</ConditionalLink>
     </div>
+  );
+}
+
+// pill: w-6 (24px), px-0.5 (2px each side), dot: w-2.5 (10px) → travel = 24 - 4 - 10 = 10px
+const TOGGLE_TRAVEL_PX = 10;
+
+function NavbarToggle() {
+  const pathname = usePathname();
+  const router = useTransitionRouter();
+  const dotRef = useRef<HTMLDivElement>(null);
+  const isInitial = useRef(true);
+  const isFilms = pathname === "/";
+
+  useEffect(() => {
+    if (isInitial.current) {
+      isInitial.current = false;
+      gsap.set(dotRef.current, { x: isFilms ? TOGGLE_TRAVEL_PX : 0 });
+      return;
+    }
+    gsap.to(dotRef.current, {
+      x: isFilms ? TOGGLE_TRAVEL_PX : 0,
+      duration: 0.4,
+      ease: "power3.inOut",
+    });
+  }, [isFilms]);
+
+  const handleClick = () => {
+    router.push(isFilms ? "/photography" : "/");
+  };
+
+  return (
+    <button
+      onClick={handleClick}
+      className="w-6 h-3 rounded-full bg-white/20 cursor-pointer! flex items-center px-0.5"
+    >
+      <div ref={dotRef} className="w-2.5 h-2.5 rounded-full bg-white" />
+    </button>
   );
 }
 
