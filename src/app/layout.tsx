@@ -6,7 +6,6 @@ import { LoadingProvider, PageGate } from "@/providers/loading.provider";
 import { Navbar } from "@/components/layout/navbar";
 import { BottomNav } from "@/components/layout/bottom-nav";
 import { Sidebar } from "@/components/layout/sidebar/sidebar";
-import { ViewTransitions } from "next-view-transitions";
 
 export const metadata: Metadata = {
   title: "Martin Rivet",
@@ -20,21 +19,19 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <ViewTransitions>
-      <html lang="en" className={`h-full antialiased`}>
-        <body className="min-h-full flex flex-col">
-          <LoadingProvider>
-            <VideoNavProvider>
-              <SidebarProvider>
-                <Navbar />
-                <BottomNav />
-                <Sidebar />
-                <PageGate>{children}</PageGate>
-              </SidebarProvider>
-            </VideoNavProvider>
-          </LoadingProvider>
-        </body>
-      </html>
-    </ViewTransitions>
+    <html lang="en" className={`h-full antialiased`}>
+      <body className="min-h-full flex flex-col">
+        <LoadingProvider>
+          <VideoNavProvider>
+            <SidebarProvider>
+              <Navbar />
+              <BottomNav />
+              <Sidebar />
+              <PageGate>{children}</PageGate>
+            </SidebarProvider>
+          </VideoNavProvider>
+        </LoadingProvider>
+      </body>
+    </html>
   );
 }
