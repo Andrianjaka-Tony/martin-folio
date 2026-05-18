@@ -1,17 +1,56 @@
 "use client";
 
-import { Link, useTransitionRouter } from "next-view-transitions";
-import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { useLoading } from "@/providers/loading.provider";
 
 const DELAY_AFTER_LOADER = 0.9;
 const DELAY_DEFAULT = 0.2;
 
+// pill: w-6 (24px), px-0.5 (2px each side), dot: w-2.5 (10px) → travel = 24 - 4 - 10 = 10px
+const TOGGLE_TRAVEL_PX = 10;
+
+type PushFn = (href: string) => void;
+
+// Holds the startViewTransition resolve ref in Navbar (always mounted).
+// useLayoutEffect fires synchronously after React commits the new DOM,
+// which avoids the timeout that next-view-transitions hit with useEffect + startTransition.
+function useTransitionPush(): PushFn {
+  const router = useRouter();
+  const pathname = usePathname();
+  const resolveRef = useRef<(() => void) | null>(null);
+
+  useLayoutEffect(() => {
+    if (resolveRef.current) {
+      resolveRef.current();
+      resolveRef.current = null;
+    }
+  }, [pathname]);
+
+  return useCallback(
+    (href: string) => {
+      if (!("startViewTransition" in document)) {
+        router.push(href);
+        return;
+      }
+      document.startViewTransition(
+        () =>
+          new Promise<void>((resolve) => {
+            resolveRef.current = resolve;
+            router.push(href);
+          }),
+      );
+    },
+    [router],
+  );
+}
+
 export function Navbar() {
   const { isLoading } = useLoading();
   const loaderWasShown = useRef(isLoading);
+  const push = useTransitionPush();
 
   useEffect(() => {
     if (isLoading) return;
@@ -44,46 +83,43 @@ export function Navbar() {
         </div>
       </div>
 
-      <NavbarLinks />
+      <NavbarLinks push={push} />
     </nav>
   );
 }
 
-function NavbarLinks() {
+function NavbarLinks({ push }: { push: PushFn }) {
   return (
     <div className="h-fit flex items-center gap-4">
-      <ConditionalLink href="/photography">Photography</ConditionalLink>
-      <NavbarToggle />
-      <ConditionalLink href="/">Films</ConditionalLink>
+      <ConditionalLink href="/photography" push={push}>
+        Photography
+      </ConditionalLink>
+      <NavbarToggle push={push} />
+      <ConditionalLink href="/" push={push}>
+        Films
+      </ConditionalLink>
     </div>
   );
 }
 
-// pill: w-6 (24px), px-0.5 (2px each side), dot: w-2.5 (10px) → travel = 24 - 4 - 10 = 10px
-const TOGGLE_TRAVEL_PX = 10;
-
-function NavbarToggle() {
+function NavbarToggle({ push }: { push: PushFn }) {
   const pathname = usePathname();
-  const router = useTransitionRouter();
   const dotRef = useRef<HTMLDivElement>(null);
-  const isInitial = useRef(true);
   const isFilms = pathname === "/";
 
-  useEffect(() => {
-    if (isInitial.current) {
-      isInitial.current = false;
-      gsap.set(dotRef.current, { x: isFilms ? TOGGLE_TRAVEL_PX : 0 });
-      return;
-    }
-    gsap.to(dotRef.current, {
-      x: isFilms ? TOGGLE_TRAVEL_PX : 0,
-      duration: 0.4,
-      ease: "power3.inOut",
-    });
-  }, [isFilms]);
+  useLayoutEffect(() => {
+    gsap.set(dotRef.current, { x: isFilms ? TOGGLE_TRAVEL_PX : 0 });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleClick = () => {
-    router.push(isFilms ? "/photography" : "/");
+    const href = isFilms ? "/photography" : "/";
+    gsap.to(dotRef.current, {
+      x: isFilms ? 0 : TOGGLE_TRAVEL_PX,
+      duration: 0.4,
+      ease: "power3.inOut",
+      onComplete: () => push(href),
+    });
   };
 
   return (
@@ -96,7 +132,15 @@ function NavbarToggle() {
   );
 }
 
-function ConditionalLink({ href, children }: { href: string; children: React.ReactNode }) {
+function ConditionalLink({
+  href,
+  children,
+  push,
+}: {
+  href: string;
+  children: React.ReactNode;
+  push: PushFn;
+}) {
   const pathname = usePathname();
 
   if (pathname === href) {
@@ -104,7 +148,16 @@ function ConditionalLink({ href, children }: { href: string; children: React.Rea
   }
 
   return (
-    <Link href={href} className="opacity-40 duration-200 hover:opacity-100">
+    <Link
+      href={href}
+      className="opacity-40 duration-200 hover:opacity-100"
+      onClick={(e) => {
+        if ("startViewTransition" in document) {
+          e.preventDefault();
+          push(href);
+        }
+      }}
+    >
       {children}
     </Link>
   );
