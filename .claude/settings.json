@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); print\\('version:', d['version']\\); print\\('peerDeps:', d.get\\('peerDependencies', {}\\)\\)\")",
+      "Bash(node -e \"const r = require\\('/Users/mac/Documents/projects/martin-folio/node_modules/react'\\); console.log\\(Object.keys\\(r\\).filter\\(k => k.toLowerCase\\(\\).includes\\('view'\\) || k.toLowerCase\\(\\).includes\\('transition'\\)\\)\\)\")",
+      "Bash(node -e \"const n = require\\('/Users/mac/Documents/projects/martin-folio/node_modules/next'\\); console.log\\(Object.keys\\(n || {}\\)\\)\")",
+      "Bash(node -e \"const r = require\\('/Users/mac/Documents/projects/martin-folio/node_modules/react'\\); const keys = Object.keys\\(r\\); console.log\\(keys.filter\\(k => k.includes\\('unstable'\\) || k.includes\\('View'\\) || k.includes\\('Transition'\\)\\)\\)\")",
+      "Bash(grep -o \"startViewTransition.\\\\{0,200\\\\}\" /Users/mac/Documents/projects/martin-folio/node_modules/next/dist/compiled/next-server/app-page-experimental.runtime.prod.js)",
+      "Bash(grep -o \".startViewTransition.\\\\{0,500\\\\}\" /Users/mac/Documents/projects/martin-folio/node_modules/next/dist/compiled/next-server/app-page-experimental.runtime.prod.js)"
+    ]
+  }
+}

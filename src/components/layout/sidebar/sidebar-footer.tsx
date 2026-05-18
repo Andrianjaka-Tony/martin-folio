@@ -30,6 +30,13 @@ export function SidebarFooter({ view, setView }: Props) {
         duration: 0.8,
         stagger: 0.05,
       });
+      gsap.to("#all-projects-modal .project-card", {
+        opacity: 1,
+        ease: "power3.inOut",
+        duration: 0.8,
+        stagger: 0.1,
+        delay: 0.3,
+      });
     }
   }, [view]);
 
