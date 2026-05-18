@@ -5,11 +5,12 @@ import { useEffect, useRef } from "react";
 
 type SmoothZoneProps = {
   children: React.ReactNode;
+  id?: string;
   className?: string;
   options?: ConstructorParameters<typeof Lenis>[0];
 };
 
-export function SmoothZone({ children, className, options }: SmoothZoneProps) {
+export function SmoothZone({ id, children, className, options }: SmoothZoneProps) {
   const wrapperRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -41,7 +42,7 @@ export function SmoothZone({ children, className, options }: SmoothZoneProps) {
   }, []);
 
   return (
-    <div ref={wrapperRef} className={className}>
+    <div ref={wrapperRef} id={id} className={className}>
       {children}
     </div>
   );
