@@ -16,11 +16,15 @@ type SidebarItemsProps = {
   changeCategory: (category: SidebarCategory) => void;
   resetCategory: () => void;
 };
-export function SidebarLinks({ category: currentCategory, changeCategory, resetCategory }: SidebarItemsProps) {
+export function SidebarLinks({
+  category: currentCategory,
+  changeCategory,
+  resetCategory,
+}: SidebarItemsProps) {
   const { close } = useSidebar();
 
   return (
-    <div className="w-full flex items-center justify-between">
+    <div className="w-full flex items-center justify-between text-xs uppercase tracking-tight leading-none">
       <div className="flex gap-6">
         {SIDEBAR_ITEMS.map((item) => (
           <div key={item.category} className="nav-item" style={{ opacity: 0 }}>
