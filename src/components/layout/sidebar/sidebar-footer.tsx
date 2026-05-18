@@ -35,7 +35,6 @@ export function SidebarFooter({ view, setView }: Props) {
         ease: "power3.inOut",
         duration: 0.8,
         stagger: 0.1,
-        delay: 0.3,
       });
     }
   }, [view]);
