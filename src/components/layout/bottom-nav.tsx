@@ -154,12 +154,15 @@ export function BottomNav() {
       </div>
 
       <div
-        onClick={open}
+        onClick={() => open("projects")}
         className="bg-white/10 px-8 h-full flex items-center backgrop-blured cursor-pointer! duration-200 hover:bg-white/20"
       >
         <DelimitedText className="cursor-pointer!">All projects</DelimitedText>
       </div>
-      <div className="bg-white/10 px-8 h-full flex items-center backgrop-blured cursor-pointer! duration-200 hover:bg-white/20">
+      <div
+        onClick={() => open("contact")}
+        className="bg-white/10 px-8 h-full flex items-center backgrop-blured cursor-pointer! duration-200 hover:bg-white/20"
+      >
         <DelimitedText className="cursor-pointer!">Contact</DelimitedText>
       </div>
     </nav>
