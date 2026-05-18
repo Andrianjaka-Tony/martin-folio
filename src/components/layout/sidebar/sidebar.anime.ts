@@ -1,8 +1,9 @@
 "use client";
 
+import { View } from "@/components/layout/sidebar/sidebar.type";
 import gsap from "gsap";
 
-export function animateInSidebar() {
+export function animateInSidebar(view: View) {
   const sidebarWidth = document.getElementById("all-projects-modal")?.offsetWidth ?? 0;
   gsap.set("#video-list", { willChange: "width" });
   gsap.to("#video-list", {
@@ -10,7 +11,8 @@ export function animateInSidebar() {
     ease: "power4.inOut",
     duration: 1,
   });
-  const indicatorRight = document.getElementById("video-indicator")?.getBoundingClientRect().right ?? 0;
+  const indicatorRight =
+    document.getElementById("video-indicator")?.getBoundingClientRect().right ?? 0;
   const sidebarLeft = window.innerWidth - sidebarWidth;
   const shift = indicatorRight - sidebarLeft + 16;
   gsap.to("#video-indicator", {
@@ -58,7 +60,9 @@ export function animateOutSidebar(onComplete?: () => void) {
     width: window.innerWidth,
     ease: "power3.inOut",
     duration: 0.8,
-    onComplete: () => { gsap.set("#video-list", { clearProps: "width,willChange" }); },
+    onComplete: () => {
+      gsap.set("#video-list", { clearProps: "width,willChange" });
+    },
   });
   gsap.to("#video-indicator", {
     x: 0,
