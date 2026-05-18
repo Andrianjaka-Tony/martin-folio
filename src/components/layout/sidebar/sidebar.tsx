@@ -1,15 +1,20 @@
 "use client";
 
+import { SidebarContact } from "@/components/layout/sidebar/sidebar-contact";
 import { SidebarFooter } from "@/components/layout/sidebar/sidebar-footer";
 import { SidebarGrid } from "@/components/layout/sidebar/sidebar-grid";
 import { SidebarLinks } from "@/components/layout/sidebar/sidebar-links";
 import { SidebarCategory } from "@/components/layout/sidebar/sidebar.type";
 import { SmoothZone } from "@/components/shared/smooth-zone";
+import { useSidebar } from "@/providers/sidebar.provider";
 import gsap from "gsap";
 import { useRef, useState } from "react";
 
+export type View = "projects" | "contact";
 export function Sidebar() {
   const ref = useRef(null);
+
+  const { isOpened, view, setView } = useSidebar();
   const [currentCategory, setCurrentCategory] = useState<SidebarCategory>("all");
 
   const changeCategory = (category: SidebarCategory) => {
@@ -26,18 +31,26 @@ export function Sidebar() {
     <aside ref={ref}>
       <div
         id="all-projects-modal"
-        className="bg-white text-black fixed z-20 top-0 right-0 h-screen w-xl text-xs uppercase tracking-tight leading-none"
+        className="bg-white text-black fixed z-20 top-0 right-0 h-screen w-xl"
         style={{ clipPath: "polygon(100% 0%, 100% 0%, 100% 100%, 100% 100%)" }}
       >
-        <SmoothZone className="py-2.5 px-4 pb-25 h-full w-full overflow-y-scroll">
-          <SidebarLinks
-            category={currentCategory}
-            changeCategory={changeCategory}
-            resetCategory={() => setCurrentCategory("all")}
-          />
-          <SidebarGrid category={currentCategory} />
+        <SmoothZone
+          id="sidebar-content"
+          className="py-2.5 px-4 pb-25 h-full w-full overflow-y-scroll"
+        >
+          {view === "projects" && (
+            <>
+              <SidebarLinks
+                category={currentCategory}
+                changeCategory={changeCategory}
+                resetCategory={() => setCurrentCategory("all")}
+              />
+              <SidebarGrid category={currentCategory} />
+            </>
+          )}
+          {view === "contact" && <SidebarContact />}
         </SmoothZone>
-        <SidebarFooter />
+        <SidebarFooter view={view} setView={setView} />
       </div>
     </aside>
   );
