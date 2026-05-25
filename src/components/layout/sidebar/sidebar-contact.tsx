@@ -4,6 +4,8 @@ import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { SplitText } from "gsap/SplitText";
 import { useRef } from "react";
+import { useSidebar } from "@/providers/sidebar.provider";
+import { X } from "lucide-react";
 
 gsap.registerPlugin(SplitText);
 gsap.registerPlugin(useGSAP);
@@ -27,6 +29,7 @@ export function animateContact() {
 
 export function SidebarContact() {
   const scope = useRef(null);
+  const { close } = useSidebar();
 
   useGSAP(animateContact, { scope });
 
@@ -35,7 +38,13 @@ export function SidebarContact() {
       ref={scope}
       className="pb-16 h-full w-full flex flex-col justify-end gap-16 text-lg tracking-tighter leading-tight"
     >
-      <div className="font-sans contact-text">
+      <X
+        onClick={() => close()}
+        className="ml-auto nav-item h-3.5 w-3.5 cursor-pointer!"
+        strokeWidth={1}
+        aria-label="Close"
+      />
+      <div className="mt-auto font-sans contact-text">
         Working across creative campaigns, branded content, and documentaries.
         <br />
         <br />

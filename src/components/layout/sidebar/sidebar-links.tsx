@@ -45,7 +45,11 @@ export function SidebarLinks({
           close(resetCategory);
         }}
       >
-        <X className="nav-item h-4 w-4 cursor-pointer!" style={{ opacity: 0 }} strokeWidth={1} />
+        <X
+          className="nav-item h-3.5 w-3.5 -translate-y-px cursor-pointer!"
+          style={{ opacity: 0 }}
+          strokeWidth={1}
+        />
       </Link>
     </div>
   );
