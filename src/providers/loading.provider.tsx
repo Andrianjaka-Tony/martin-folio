@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { preloadAllAssets } from "@/lib/preload-assets";
+import { preloadAllAssets, preloadRemainingVideos } from "@/lib/preload-assets";
 import { LoadingScreen } from "@/components/layout/loading-screen/loading-screen";
 import { animateOutLoadingScreen } from "@/components/layout/loading-screen/loading-screen.anime";
 
@@ -34,6 +34,7 @@ export function LoadingProvider({ children }: { children: React.ReactNode }) {
     }).then(() => {
       setIsLoading(false);
       animateOutLoadingScreen(() => setIsMounted(false));
+      preloadRemainingVideos();
     });
   }, []);
 
