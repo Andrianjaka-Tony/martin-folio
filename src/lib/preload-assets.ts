@@ -62,9 +62,8 @@ const IMAGE_PATHS: string[] = [
   "/images/mongolie_photo_9.webp",
 ];
 
-const FIRST_VIDEO_PATH = "/videos/bolzy.mp4";
-
-const DEFERRED_VIDEO_PATHS: string[] = [
+const VIDEO_PATHS: string[] = [
+  "/videos/bolzy.mp4",
   "/videos/canyon_herolux.mp4",
   "/videos/cassandre_weleda.mp4",
   "/videos/decathlon_outdoor.mp4",
@@ -145,17 +144,13 @@ function loadVideo(src: string): Promise<HTMLVideoElement> {
 export async function preloadAllAssets(
   onProgress: (loaded: number, total: number) => void,
 ): Promise<void> {
-  const total = IMAGE_PATHS.length + 1;
+  const total = IMAGE_PATHS.length + VIDEO_PATHS.length;
   let loaded = 0;
 
   const tick = () => onProgress(++loaded, total);
 
   await Promise.all([
     ...IMAGE_PATHS.map((src) => loadImage(src).then(tick).catch(tick)),
-    loadVideo(FIRST_VIDEO_PATH).then(tick).catch(tick),
+    ...VIDEO_PATHS.map((src) => loadVideo(src).then(tick).catch(tick)),
   ]);
-}
-
-export function preloadRemainingVideos(): void {
-  DEFERRED_VIDEO_PATHS.forEach((src) => loadVideo(src).catch(() => {}));
 }
