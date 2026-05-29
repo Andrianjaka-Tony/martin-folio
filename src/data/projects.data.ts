@@ -8,6 +8,12 @@ export const PROJECTS: Project[] = [
     source: "/videos/bolzy.mp4",
     placeholder: "/images/video-placeholder/placeholder_1.webp",
     categories: ["sport"],
+    details: [
+      { title: "Director", content: "Martin Rivet" },
+      { title: "Production Company", content: "Iconoclast" },
+      { title: "Music", content: "Sebastian Tellier" },
+      { title: "DOP", content: "Khalil Joreige" },
+    ],
   },
   {
     id: "canyon-herolux",
@@ -16,6 +22,12 @@ export const PROJECTS: Project[] = [
     source: "/videos/canyon_herolux.mp4",
     placeholder: "/images/video-placeholder/placeholder_2.webp",
     categories: ["sport", "auto"],
+    details: [
+      { title: "Starring", content: "Mathieu van der Poel" },
+      { title: "Production Company", content: "Division" },
+      { title: "Music", content: "Flume" },
+      { title: "DOP", content: "Hélène Louvart" },
+    ],
   },
   {
     id: "cassandre-weleda",
@@ -24,6 +36,12 @@ export const PROJECTS: Project[] = [
     source: "/videos/cassandre_weleda.mp4",
     placeholder: "/images/video-placeholder/placeholder_3.webp",
     categories: ["lifestyle"],
+    details: [
+      { title: "Starring", content: "Cassandre Beaugrand" },
+      { title: "Production Company", content: "Wanda" },
+      { title: "Music", content: "Clara Luciani" },
+      { title: "DOP", content: "Claire Mathon" },
+    ],
   },
   {
     id: "decathlon-outdoor",
@@ -32,6 +50,12 @@ export const PROJECTS: Project[] = [
     source: "/videos/decathlon_outdoor.mp4",
     placeholder: "/images/video-placeholder/placeholder_4.webp",
     categories: ["sport"],
+    details: [
+      { title: "Client", content: "Decathlon" },
+      { title: "Production Company", content: "Quad" },
+      { title: "Music", content: "Bonobo" },
+      { title: "DOP", content: "Benoît Debie" },
+    ],
   },
   {
     id: "decathlon-outdoor-thenextstep",
@@ -40,6 +64,12 @@ export const PROJECTS: Project[] = [
     source: "/videos/decathlon_outdoor_thenextstep.mp4",
     placeholder: "/images/video-placeholder/placeholder_5.webp",
     categories: ["sport"],
+    details: [
+      { title: "Client", content: "Decathlon" },
+      { title: "Production Company", content: "Iconoclast" },
+      { title: "Music", content: "Jon Hopkins" },
+      { title: "DOP", content: "Sean Price Williams" },
+    ],
   },
   {
     id: "deeperintogobi",
@@ -48,6 +78,12 @@ export const PROJECTS: Project[] = [
     source: "/videos/deeperintogobi.mp4",
     placeholder: "/images/video-placeholder/placeholder_6.webp",
     categories: ["documentary"],
+    details: [
+      { title: "Director", content: "Martin Rivet" },
+      { title: "Production Company", content: "Pulse Films" },
+      { title: "Music", content: "Nils Frahm" },
+      { title: "Editor", content: "Yann Dedet" },
+    ],
   },
   {
     id: "exod-airsation",
@@ -56,6 +92,12 @@ export const PROJECTS: Project[] = [
     source: "/videos/exod_airsation.mp4",
     placeholder: "/images/video-placeholder/placeholder_7.webp",
     categories: ["tech", "sport"],
+    details: [
+      { title: "Client", content: "Exod" },
+      { title: "Production Company", content: "Division" },
+      { title: "Music", content: "Floating Points" },
+      { title: "DOP", content: "Robbie Ryan" },
+    ],
   },
   {
     id: "feroe",
@@ -64,6 +106,12 @@ export const PROJECTS: Project[] = [
     source: "/videos/feroe.mp4",
     placeholder: "/images/video-placeholder/placeholder_8.webp",
     categories: ["documentary"],
+    details: [
+      { title: "Director", content: "Martin Rivet" },
+      { title: "Production Company", content: "Caviar" },
+      { title: "Music", content: "Ólafur Arnalds" },
+      { title: "DOP", content: "Darius Khondji" },
+    ],
   },
   {
     id: "giant-anthem",
@@ -72,6 +120,12 @@ export const PROJECTS: Project[] = [
     source: "/videos/giant_anthem.mp4",
     placeholder: "/images/video-placeholder/placeholder_9.webp",
     categories: ["sport"],
+    details: [
+      { title: "Client", content: "Giant Bicycles" },
+      { title: "Production Company", content: "Stink" },
+      { title: "Music", content: "Four Tet" },
+      { title: "DOP", content: "Matthias Pilz" },
+    ],
   },
   {
     id: "gin40",
@@ -80,6 +134,12 @@ export const PROJECTS: Project[] = [
     source: "/videos/gin40.mp4",
     placeholder: "/images/video-placeholder/placeholder_10.webp",
     categories: ["lifestyle", "auto"],
+    details: [
+      { title: "Starring", content: "Adèle Exarchopoulos" },
+      { title: "Production Company", content: "Wanda" },
+      { title: "Music", content: "Air" },
+      { title: "DOP", content: "Hélène Louvart" },
+    ],
   },
   {
     id: "gorille",
@@ -88,6 +148,12 @@ export const PROJECTS: Project[] = [
     source: "/videos/gorille.mp4",
     placeholder: "/images/video-placeholder/placeholder_11.webp",
     categories: ["documentary"],
+    details: [
+      { title: "Director", content: "Martin Rivet" },
+      { title: "Production Company", content: "Pulse Films" },
+      { title: "Music", content: "Max Richter" },
+      { title: "Editor", content: "Joe Walker" },
+    ],
   },
   {
     id: "jeep-lourylag",
@@ -96,6 +162,12 @@ export const PROJECTS: Project[] = [
     source: "/videos/jeep_lourylag.mp4",
     placeholder: "/images/video-placeholder/placeholder_12.webp",
     categories: ["auto"],
+    details: [
+      { title: "Starring", content: "Naomi Osaka, Kaia Gerber, Vince Staples, Quenlin Blackwell" },
+      { title: "Music", content: "Vince Staples" },
+      { title: "Production Company", content: "Smugglier" },
+      { title: "DOP", content: "Ryan Marie Helfant" },
+    ],
   },
   {
     id: "knowledge",
@@ -104,6 +176,12 @@ export const PROJECTS: Project[] = [
     source: "/videos/knowledge.mp4",
     placeholder: "/images/video-placeholder/placeholder_13.webp",
     categories: ["documentary", "tech"],
+    details: [
+      { title: "Director", content: "Martin Rivet" },
+      { title: "Production Company", content: "Caviar" },
+      { title: "Music", content: "Aphex Twin" },
+      { title: "DOP", content: "Bradford Young" },
+    ],
   },
   {
     id: "papacraft-one-part",
@@ -112,6 +190,12 @@ export const PROJECTS: Project[] = [
     source: "/videos/papacraft_one_part.mp4",
     placeholder: "/images/video-placeholder/placeholder_14.webp",
     categories: ["tech"],
+    details: [
+      { title: "Client", content: "Papacraft" },
+      { title: "Production Company", content: "Stink" },
+      { title: "Music", content: "Jamie xx" },
+      { title: "DOP", content: "Linus Sandgren" },
+    ],
   },
   {
     id: "trailer-resilience",
@@ -120,6 +204,12 @@ export const PROJECTS: Project[] = [
     source: "/videos/trailer_resilience.mp4",
     placeholder: "/images/video-placeholder/placeholder_1.webp",
     categories: ["documentary", "sport"],
+    details: [
+      { title: "Director", content: "Martin Rivet" },
+      { title: "Production Company", content: "Iconoclast" },
+      { title: "Music", content: "Hans Zimmer" },
+      { title: "Editor", content: "Walter Murch" },
+    ],
   },
   {
     id: "aigle-photo-1",

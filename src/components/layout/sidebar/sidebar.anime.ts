@@ -15,7 +15,7 @@ export function animateInSidebar(view: View) {
     document.getElementById("video-indicator")?.getBoundingClientRect().right ?? 0;
   const sidebarLeft = window.innerWidth - sidebarWidth;
   const shift = indicatorRight - sidebarLeft + 16;
-  gsap.to("#video-indicator", {
+  gsap.to("#video-indicator-group", {
     x: -Math.max(0, shift),
     ease: "power4.inOut",
     duration: 1,
@@ -64,7 +64,7 @@ export function animateOutSidebar(onComplete?: () => void) {
       gsap.set("#video-list", { clearProps: "width,willChange" });
     },
   });
-  gsap.to("#video-indicator", {
+  gsap.to("#video-indicator-group", {
     x: 0,
     ease: "power3.inOut",
     duration: 0.8,

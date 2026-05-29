@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { DelimitedText } from "@/components/shared/delimited-text";
+import { VideoProjectDetails } from "@/components/layout/video-project-details";
 import { useSidebar } from "@/providers/sidebar.provider";
 import { useLoading } from "@/providers/loading.provider";
 import { useVideoNav } from "@/providers/video-nav.provider";
@@ -29,13 +30,24 @@ export function BottomNav() {
 
   const [displayedVideo, setDisplayedVideo] = useState<VideoProject>(PROJECTS[0]);
   const [nextVideo, setNextVideo] = useState<VideoProject | null>(null);
+  const [detailsOpen, setDetailsOpen] = useState(false);
 
+  const indicatorWrapperRef = useRef<HTMLDivElement>(null);
   const isAnimating = useRef(false);
   const animParams = useRef<AnimParams | null>(null);
   const outgoingImgRef = useRef<HTMLImageElement>(null);
   const incomingImgRef = useRef<HTMLImageElement>(null);
   const outgoingTextRef = useRef<HTMLDivElement>(null);
   const incomingTextRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!detailsOpen) return;
+    const handlePointerDown = (e: PointerEvent) => {
+      if (!indicatorWrapperRef.current?.contains(e.target as Node)) setDetailsOpen(false);
+    };
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => document.removeEventListener("pointerdown", handlePointerDown);
+  }, [detailsOpen]);
 
   useEffect(() => {
     if (isLoading) return;
@@ -117,39 +129,47 @@ export function BottomNav() {
       className="fixed z-10 bottom-2.5 right-4 w-fit h-20 flex gap-1 items-center text-xs tracking-tight uppercase"
     >
       <div
-        id="video-indicator"
-        className="w-fit bg-white/10 p-2 h-full flex items-center backgrop-blured cursor-pointer! transition-colors duration-200 hover:bg-white/20"
+        ref={indicatorWrapperRef}
+        id="video-indicator-group"
+        className="group relative h-full w-fit"
       >
-        <div className="relative h-full" style={{ aspectRatio: "1.5" }}>
-          <img
-            ref={outgoingImgRef}
-            className="h-full w-full object-cover"
-            src={displayedVideo.placeholder}
-            alt={displayedVideo.title}
-          />
-          {nextVideo && (
+        <VideoProjectDetails details={displayedVideo.details} open={detailsOpen} />
+        <div
+          id="video-indicator"
+          onClick={() => setDetailsOpen((prev) => !prev)}
+          className="w-fit bg-white/10 p-2 h-full flex items-center backgrop-blured cursor-pointer! transition-colors duration-200 group-hover:bg-white/20"
+        >
+          <div className="relative h-full" style={{ aspectRatio: "1.5" }}>
             <img
-              ref={incomingImgRef}
-              className="absolute inset-0 h-full w-full object-cover"
-              src={nextVideo.placeholder}
-              alt={nextVideo.title}
+              ref={outgoingImgRef}
+              className="h-full w-full object-cover"
+              src={displayedVideo.placeholder}
+              alt={displayedVideo.title}
             />
-          )}
-        </div>
-
-        {/* py-0.5 px-2 accommodates DelimitedText brackets that extend ~2px top/bottom and ~7px left/right */}
-        <div className="w-48 flex items-center justify-center overflow-hidden relative py-0.5 px-2">
-          <div ref={outgoingTextRef}>
-            <DelimitedText className="cursor-pointer!">{displayedVideo.title}</DelimitedText>
+            {nextVideo && (
+              <img
+                ref={incomingImgRef}
+                className="absolute inset-0 h-full w-full object-cover"
+                src={nextVideo.placeholder}
+                alt={nextVideo.title}
+              />
+            )}
           </div>
-          {nextVideo && (
-            <div
-              ref={incomingTextRef}
-              className="absolute inset-0 flex items-center justify-center"
-            >
-              <DelimitedText className="cursor-pointer!">{nextVideo.title}</DelimitedText>
+
+          {/* py-0.5 px-2 accommodates DelimitedText brackets that extend ~2px top/bottom and ~7px left/right */}
+          <div className="w-48 flex items-center justify-center overflow-hidden relative py-0.5 px-2">
+            <div ref={outgoingTextRef}>
+              <DelimitedText className="cursor-pointer!">{displayedVideo.title}</DelimitedText>
             </div>
-          )}
+            {nextVideo && (
+              <div
+                ref={incomingTextRef}
+                className="absolute inset-0 flex items-center justify-center"
+              >
+                <DelimitedText className="cursor-pointer!">{nextVideo.title}</DelimitedText>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
