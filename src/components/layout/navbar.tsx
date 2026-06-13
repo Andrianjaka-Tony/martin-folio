@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { useLoading } from "@/providers/loading.provider";
+import { usePageTransition } from "@/lib/page-transition";
 
 const DELAY_AFTER_LOADER = 0.9;
 const DELAY_DEFAULT = 0.2;
@@ -14,43 +15,9 @@ const TOGGLE_TRAVEL_PX = 10;
 
 type PushFn = (href: string) => void;
 
-// Holds the startViewTransition resolve ref in Navbar (always mounted).
-// useLayoutEffect fires synchronously after React commits the new DOM,
-// which avoids the timeout that next-view-transitions hit with useEffect + startTransition.
-function useTransitionPush(): PushFn {
-  const router = useRouter();
-  const pathname = usePathname();
-  const resolveRef = useRef<(() => void) | null>(null);
-
-  useLayoutEffect(() => {
-    if (resolveRef.current) {
-      resolveRef.current();
-      resolveRef.current = null;
-    }
-  }, [pathname]);
-
-  return useCallback(
-    (href: string) => {
-      if (!("startViewTransition" in document)) {
-        router.push(href);
-        return;
-      }
-      document.startViewTransition(
-        () =>
-          new Promise<void>((resolve) => {
-            resolveRef.current = resolve;
-            router.push(href);
-          }),
-      );
-    },
-    [router],
-  );
-}
-
 export function Navbar() {
   const { isLoading } = useLoading();
   const loaderWasShown = useRef(isLoading);
-  const push = useTransitionPush();
 
   useEffect(() => {
     if (isLoading) return;
@@ -68,7 +35,7 @@ export function Navbar() {
       style={{ opacity: 0 }}
       className="fixed z-10 top-0 left-0 py-3 px-4 w-screen flex justify-between text-xs tracking-tight uppercase"
     >
-      <div className="w-44 flex flex-col">
+      <div className="w-44 flex flex-col max-md:w-36">
         <img
           src="/images/logo.svg"
           alt="Martin Rivet"
@@ -76,21 +43,24 @@ export function Navbar() {
           height={29}
           className="w-full h-auto"
         />
-        <div className="mt-1 flex items-center justify-between">
+        <div className="mt-1 flex items-center justify-between max-md:text-[10px]">
           <span>Director</span>
           <span>&</span>
           <span>Photographer</span>
         </div>
       </div>
 
-      <NavbarLinks push={push} />
+      <NavLinks className="max-md:hidden" />
     </nav>
   );
 }
 
-function NavbarLinks({ push }: { push: PushFn }) {
+// Self-contained so it can be rendered both in the top navbar (desktop/tablet)
+// and inside the bottom-nav on mobile.
+export function NavLinks({ className = "" }: { className?: string }) {
+  const { push } = usePageTransition();
   return (
-    <div className="h-fit flex items-center gap-4">
+    <div className={`h-fit flex items-center gap-4 ${className}`}>
       <ConditionalLink href="/photography" push={push}>
         Photography
       </ConditionalLink>
@@ -105,27 +75,25 @@ function NavbarLinks({ push }: { push: PushFn }) {
 function NavbarToggle({ push }: { push: PushFn }) {
   const pathname = usePathname();
   const dotRef = useRef<HTMLDivElement>(null);
+  const isFirst = useRef(true);
   const isFilms = pathname === "/";
 
+  // The dot always mirrors the current route, so it stays correct whatever
+  // triggered the change (toggle click, text links, browser back/forward).
   useLayoutEffect(() => {
-    gsap.set(dotRef.current, { x: isFilms ? TOGGLE_TRAVEL_PX : 0 });
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const handleClick = () => {
-    const href = isFilms ? "/photography" : "/";
-    gsap.to(dotRef.current, {
-      x: isFilms ? 0 : TOGGLE_TRAVEL_PX,
-      duration: 0.4,
-      ease: "power3.inOut",
-      onComplete: () => push(href),
-    });
-  };
+    const x = isFilms ? TOGGLE_TRAVEL_PX : 0;
+    if (isFirst.current) {
+      isFirst.current = false;
+      gsap.set(dotRef.current, { x });
+      return;
+    }
+    gsap.to(dotRef.current, { x, duration: 0.4, ease: "power3.inOut" });
+  }, [isFilms]);
 
   return (
     <button
-      onClick={handleClick}
-      className="w-6 h-3 rounded-full bg-white/20 cursor-pointer! flex items-center px-0.5"
+      onClick={() => push(isFilms ? "/photography" : "/")}
+      className="w-6 h-3 rounded-full bg-white/20 cursor-pointer! flex items-center px-0.5 -translate-y-px"
     >
       <div ref={dotRef} className="w-2.5 h-2.5 rounded-full bg-white" />
     </button>
@@ -142,20 +110,20 @@ function ConditionalLink({
   push: PushFn;
 }) {
   const pathname = usePathname();
+  const isActive = pathname === href;
 
-  if (pathname === href) {
-    return <span>{children}</span>;
-  }
-
+  // Always the same element type so the active/inactive swap animates its opacity
+  // instead of remounting (which made the change abrupt).
   return (
     <Link
       href={href}
-      className="opacity-40 duration-200 hover:opacity-100"
+      aria-disabled={isActive}
+      className={`transition-opacity duration-300 ${
+        isActive ? "opacity-100" : "opacity-40 hover:opacity-100"
+      }`}
       onClick={(e) => {
-        if ("startViewTransition" in document) {
-          e.preventDefault();
-          push(href);
-        }
+        e.preventDefault();
+        if (!isActive) push(href);
       }}
     >
       {children}

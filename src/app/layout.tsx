@@ -6,6 +6,7 @@ import { LoadingProvider, PageGate } from "@/providers/loading.provider";
 import { Navbar } from "@/components/layout/navbar";
 import { BottomNav } from "@/components/layout/bottom-nav";
 import { Sidebar } from "@/components/layout/sidebar/sidebar";
+import { ContentTransition } from "@/components/layout/content-transition";
 
 export const metadata: Metadata = {
   title: "Martin Rivet",
@@ -27,7 +28,9 @@ export default function RootLayout({
               <Navbar />
               <BottomNav />
               <Sidebar />
-              <PageGate>{children}</PageGate>
+              <PageGate>
+                <ContentTransition>{children}</ContentTransition>
+              </PageGate>
             </SidebarProvider>
           </VideoNavProvider>
         </LoadingProvider>
