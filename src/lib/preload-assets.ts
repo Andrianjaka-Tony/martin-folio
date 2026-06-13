@@ -103,7 +103,12 @@ const VIDEO_TIMEOUT_MS = 15000;
 function loadVideo(src: string): Promise<HTMLVideoElement> {
   return new Promise((resolve, reject) => {
     const video = document.createElement("video");
-    video.preload = "auto";
+    // Only fetch metadata, and never call play() during preload. "auto" + play()
+    // kept all 15 video streams open, saturating the browser's per-host connection
+    // pool, so client navigations (RSC fetches) had no free socket and stalled.
+    // The element is still cached so playback starts faster; media data streams on
+    // demand when the video is actually played.
+    video.preload = "metadata";
     video.muted = true;
     video.playsInline = true;
 
@@ -113,27 +118,19 @@ function loadVideo(src: string): Promise<HTMLVideoElement> {
       if (resolved) return;
       resolved = true;
       clearTimeout(timeout);
-      video.removeEventListener("timeupdate", done);
-      video.pause();
-      video.currentTime = 0;
       assetCache.set(src, video);
       resolve(video);
     };
 
     const timeout = setTimeout(done, VIDEO_TIMEOUT_MS);
 
-    // Wait for an actual frame to be rendered before resolving
-    video.addEventListener("timeupdate", done);
-
-    video.oncanplay = () => {
-      video.play().catch(done);
-    };
+    // Metadata is enough to cache the element and release the connection.
+    video.onloadedmetadata = done;
 
     video.onerror = () => {
       if (resolved) return;
       resolved = true;
       clearTimeout(timeout);
-      video.removeEventListener("timeupdate", done);
       reject(new Error(`Failed to load video: ${src}`));
     };
     video.src = src;
