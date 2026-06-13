@@ -11,9 +11,11 @@ type Props = {
   video: VideoProject;
   videoRef: React.RefObject<HTMLVideoElement | null>;
   onClose: () => void;
+  // When false the overlay never auto-hides (touch has no mousemove to bring it back).
+  autoHide?: boolean;
 };
 
-export function VideoController({ video, videoRef, onClose }: Props) {
+export function VideoController({ video, videoRef, onClose, autoHide = true }: Props) {
   const { stopFullScreen } = useFullScreen();
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(() => videoRef.current?.muted ?? false);
@@ -33,6 +35,7 @@ export function VideoController({ video, videoRef, onClose }: Props) {
   const isClosingRef = useRef(false);
 
   const scheduleHide = () => {
+    if (!autoHide) return;
     if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
     hideTimerRef.current = setTimeout(() => {
       gsap.to(wrapperRef.current, { opacity: 0, duration: 0.4, ease: "power3.inOut" });

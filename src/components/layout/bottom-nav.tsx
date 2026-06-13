@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { DelimitedText } from "@/components/shared/delimited-text";
 import { VideoProjectDetails } from "@/components/layout/video-project-details";
+import { NavLinks } from "@/components/layout/navbar";
 import { useSidebar } from "@/providers/sidebar.provider";
 import { useLoading } from "@/providers/loading.provider";
 import { useVideoNav } from "@/providers/video-nav.provider";
@@ -126,18 +127,20 @@ export function BottomNav() {
     <nav
       id="bottom-navbar"
       style={{ opacity: 0 }}
-      className="fixed z-10 bottom-2.5 right-4 w-fit h-20 flex gap-1 items-center text-xs tracking-tight uppercase"
+      className="fixed z-10 bottom-2.5 right-4 w-fit h-20 flex gap-1 items-center text-xs tracking-tight uppercase max-md:left-2 max-md:right-2 max-md:bottom-2 max-md:w-auto max-md:h-auto max-md:flex-col max-md:items-stretch"
     >
+      <NavLinks className="hidden max-md:flex justify-center w-full pb-1" />
+
       <div
         ref={indicatorWrapperRef}
         id="video-indicator-group"
-        className="group relative h-full w-fit"
+        className="group relative h-full w-fit max-md:w-full max-md:h-20"
       >
         <VideoProjectDetails details={displayedVideo.details} open={detailsOpen} />
         <div
           id="video-indicator"
           onClick={() => setDetailsOpen((prev) => !prev)}
-          className="w-fit bg-white/10 p-2 h-full flex items-center backgrop-blured cursor-pointer! transition-colors duration-200 group-hover:bg-white/20"
+          className="w-fit bg-white/10 p-2 h-full flex items-center backgrop-blured cursor-pointer! transition-colors duration-200 group-hover:bg-white/20 max-md:w-full"
         >
           <div className="relative h-full" style={{ aspectRatio: "1.5" }}>
             <img
@@ -157,7 +160,7 @@ export function BottomNav() {
           </div>
 
           {/* py-0.5 px-2 accommodates DelimitedText brackets that extend ~2px top/bottom and ~7px left/right */}
-          <div className="w-48 flex items-center justify-center overflow-hidden relative py-0.5 px-2">
+          <div className="w-48 flex items-center justify-center overflow-hidden relative py-0.5 px-2 max-md:w-auto max-md:flex-1">
             <div ref={outgoingTextRef}>
               <DelimitedText className="cursor-pointer!">{displayedVideo.title}</DelimitedText>
             </div>
@@ -173,17 +176,19 @@ export function BottomNav() {
         </div>
       </div>
 
-      <div
-        onClick={() => open("projects")}
-        className="bg-white/10 px-8 h-full flex items-center backgrop-blured cursor-pointer! duration-200 hover:bg-white/20"
-      >
-        <DelimitedText className="cursor-pointer!">All projects</DelimitedText>
-      </div>
-      <div
-        onClick={() => open("contact")}
-        className="bg-white/10 px-8 h-full flex items-center backgrop-blured cursor-pointer! duration-200 hover:bg-white/20"
-      >
-        <DelimitedText className="cursor-pointer!">Contact</DelimitedText>
+      <div className="md:contents max-md:flex max-md:gap-1 max-md:w-full">
+        <div
+          onClick={() => open("projects")}
+          className="bg-white/10 px-8 h-full flex items-center justify-center backgrop-blured cursor-pointer! duration-200 hover:bg-white/20 max-md:flex-1 max-md:h-20 max-md:px-0"
+        >
+          <DelimitedText className="cursor-pointer!">All projects</DelimitedText>
+        </div>
+        <div
+          onClick={() => open("contact")}
+          className="bg-white/10 px-8 h-full flex items-center justify-center backgrop-blured cursor-pointer! duration-200 hover:bg-white/20 max-md:flex-1 max-md:h-20 max-md:px-0"
+        >
+          <DelimitedText className="cursor-pointer!">Contact</DelimitedText>
+        </div>
       </div>
     </nav>
   );

@@ -31,12 +31,12 @@ export function Sidebar() {
     <aside ref={ref}>
       <div
         id="all-projects-modal"
-        className="bg-white text-black fixed z-20 top-0 right-0 h-screen w-xl"
+        className="bg-white text-black fixed z-20 top-0 right-0 h-screen w-xl max-md:w-screen"
         style={{ clipPath: "polygon(100% 0%, 100% 0%, 100% 100%, 100% 100%)" }}
       >
         <SmoothZone
           id="sidebar-content"
-          className="py-3.5 px-5 pb-25 h-full w-full overflow-y-scroll"
+          className="py-3 px-3 md:py-3.5 md:px-5 pb-30 md:pb-25 h-full w-full overflow-y-scroll"
         >
           {view === "projects" && (
             <>

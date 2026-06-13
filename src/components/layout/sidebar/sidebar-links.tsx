@@ -24,8 +24,8 @@ export function SidebarLinks({
   const { close } = useSidebar();
 
   return (
-    <div className="w-full flex items-center justify-between text-xs uppercase tracking-tight leading-none">
-      <div className="flex gap-6">
+    <div className="w-full flex items-center justify-between gap-3 text-xs uppercase tracking-tight leading-none">
+      <div className="flex gap-6 max-md:gap-3">
         {SIDEBAR_ITEMS.map((item) => (
           <div key={item.category} className="nav-item" style={{ opacity: 0 }}>
             <SidebarLink
@@ -40,6 +40,7 @@ export function SidebarLinks({
       </div>
       <Link
         href="#"
+        className="shrink-0"
         onClick={(e) => {
           e.preventDefault();
           close(resetCategory);

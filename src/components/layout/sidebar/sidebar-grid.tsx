@@ -44,7 +44,7 @@ export function SidebarGrid({ category }: Props) {
     <div
       ref={ref}
       id="sidebar-grid"
-      className="mt-3 grid grid-cols-2 gap-3 text-white text-xs uppercase tracking-tight leading-none"
+      className="mt-3 grid grid-cols-2 gap-2 md:gap-3 text-white text-xs uppercase tracking-tight leading-none"
     >
       {projects.map((video) => (
         <SidebarCard key={video.id} video={video as VideoProject} />

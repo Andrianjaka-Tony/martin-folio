@@ -10,16 +10,20 @@ import { VideoController } from "@/modules/home/components/video-controller";
 import { VideoProject } from "@/types/project.type";
 import { useFullScreen } from "@/providers/full-screen.provider";
 import { useSidebar } from "@/providers/sidebar.provider";
+import { useIsMobile } from "@/hooks/use-is-mobile";
 import { getAsset } from "@/lib/preload-assets";
 
 type Props = { video: VideoProject; isActive: boolean };
 export function VideoPlayer({ video, isActive }: Props) {
   const { isFullScreen, startFullScreen, stopFullScreen } = useFullScreen();
   const { close: closeSidebar } = useSidebar();
+  const isMobile = useIsMobile();
   const [showController, setShowController] = useState(false);
+  const [mobileModalOpen, setMobileModalOpen] = useState(false);
 
   const containerRef = useRef(null);
   const videoSlotRef = useRef<HTMLDivElement>(null);
+  const modalSlotRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
   const { scrollYProgress: progress } = useScroll({
@@ -57,6 +61,22 @@ export function VideoPlayer({ video, isActive }: Props) {
   };
 
   const toggleFullScreen = () => {
+    // Phone: reuse the already-loaded, playing element in a compact modal.
+    // Unmuting here (inside the tap gesture) is what makes the sound work,
+    // exactly like enterFullScreen does on desktop.
+    if (isMobile) {
+      closeSidebar();
+      startFullScreen();
+      const el = videoRef.current;
+      if (el) {
+        el.muted = false;
+        el.volume = 0;
+        gsap.to(el, { volume: 1, duration: 0.6, ease: "power3.inOut" });
+        el.play().catch(() => {});
+      }
+      setMobileModalOpen(true);
+      return;
+    }
     if (isFullScreen) {
       if (videoRef.current) videoRef.current.muted = true;
       stopFullScreen();
@@ -65,6 +85,30 @@ export function VideoPlayer({ video, isActive }: Props) {
       enterFullScreen();
     }
   };
+
+  // Move the live element back to its background slot before the modal unmounts.
+  const closeMobileModal = () => {
+    const el = videoRef.current;
+    const slot = videoSlotRef.current;
+    if (el && slot) {
+      el.muted = true;
+      el.className = "absolute w-full h-full object-cover opacity-40";
+      slot.appendChild(el);
+    }
+    setMobileModalOpen(false);
+    stopFullScreen();
+  };
+
+  // When the modal opens, relocate the live element into its centered box.
+  useEffect(() => {
+    if (!mobileModalOpen) return;
+    const el = videoRef.current;
+    const slot = modalSlotRef.current;
+    if (el && slot) {
+      el.className = "absolute inset-0 w-full h-full object-cover";
+      slot.appendChild(el);
+    }
+  }, [mobileModalOpen]);
 
   useEffect(() => {
     const slot = videoSlotRef.current;
@@ -118,10 +162,24 @@ export function VideoPlayer({ video, isActive }: Props) {
 
       <div
         id={`${video.id}-fs-icon`}
-        className="absolute bottom-3 left-4 tracking-tight uppercase text-2xl"
+        className="absolute bottom-3 left-4 tracking-tight uppercase text-2xl max-md:left-1/2 max-md:-translate-x-1/2 max-md:bottom-56"
       >
         <FullScreenIcon onClick={toggleFullScreen} className="h-6 w-6 cursor-pointer!" />
       </div>
+
+      {mobileModalOpen && (
+        <div className="fixed inset-0 z-40 bg-black flex items-center justify-center">
+          <div className="relative w-[92vw] aspect-video overflow-hidden bg-black">
+            <div ref={modalSlotRef} className="absolute inset-0 w-full h-full" />
+            <VideoController
+              video={video}
+              videoRef={videoRef}
+              onClose={closeMobileModal}
+              autoHide={false}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

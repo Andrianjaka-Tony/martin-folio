@@ -41,7 +41,7 @@ export function SidebarFooter({ view, setView }: Props) {
 
   return (
     <div
-      className="modal-footer bg-white fixed z-20 bottom-0 right-0 py-3.5 px-5 w-xl grid grid-cols-3 gap-2"
+      className="modal-footer bg-white fixed z-20 bottom-0 right-0 py-3.5 px-5 w-xl max-md:w-screen grid grid-cols-3 gap-2"
       style={{ opacity: 0 }}
     >
       <FooterButton
