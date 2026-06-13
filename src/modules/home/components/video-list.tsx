@@ -93,12 +93,10 @@ export function VideoList() {
   }, [isFullScreen]);
 
   useEffect(() => {
-    const onWheel = (e: WheelEvent) => {
+    const go = (dir: 1 | -1) => {
       if (isFullScreenRef.current) return;
       if (isAnimating.current) return;
-      if (Math.abs(e.deltaY) < 5) return;
 
-      const dir = e.deltaY > 0 ? 1 : -1;
       const current = currentIndexRef.current;
       const next = current + dir;
 
@@ -130,7 +128,7 @@ export function VideoList() {
         }, 200);
       };
 
-      navigate(PROJECTS[next] as VideoProject, dir as 1 | -1);
+      navigate(PROJECTS[next] as VideoProject, dir);
 
       if (dir > 0) {
         animateOutDown(currentEl, onComplete);
@@ -141,12 +139,35 @@ export function VideoList() {
       }
     };
 
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) < 5) return;
+      go(e.deltaY > 0 ? 1 : -1);
+    };
+
+    // Touch swipe (mobile): swipe up → next, swipe down → previous.
+    const SWIPE_THRESHOLD = 40;
+    let startY = 0;
+    const onTouchStart = (e: TouchEvent) => {
+      startY = e.touches[0].clientY;
+    };
+    const onTouchEnd = (e: TouchEvent) => {
+      const deltaY = startY - e.changedTouches[0].clientY;
+      if (Math.abs(deltaY) < SWIPE_THRESHOLD) return;
+      go(deltaY > 0 ? 1 : -1);
+    };
+
     window.addEventListener("wheel", onWheel, { passive: true });
-    return () => window.removeEventListener("wheel", onWheel);
-  }, []);
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchend", onTouchEnd, { passive: true });
+    return () => {
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchend", onTouchEnd);
+    };
+  }, [navigate]);
 
   return (
-    <main id="video-list" className="relative w-screen h-screen overflow-hidden">
+    <main id="video-list" className="relative w-screen h-dvh overflow-hidden">
       {PROJECTS.map((project, i) => (
         <div
           key={project.id}

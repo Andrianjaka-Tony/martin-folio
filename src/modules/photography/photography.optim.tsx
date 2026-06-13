@@ -79,13 +79,15 @@ function PhotographyMobile() {
   }, []);
 
   return (
-    <div ref={scrollRef} className="h-screen w-screen overflow-x-auto overflow-y-hidden">
-      <main className="h-screen w-max px-[20vw] flex gap-4 items-center">
+    <div ref={scrollRef} className="h-dvh w-screen overflow-x-auto overflow-y-hidden">
+      {/* pb reserves the bottom-nav's height: items-center then centres the photos
+          in the area above it instead of behind it. */}
+      <main className="h-dvh w-max px-[20vw] pb-52 flex gap-4 items-center">
         {projects.map((project, i) => (
           <ProjectImage
             key={project.id}
             project={project}
-            cardClassName="w-[60vw] max-h-[80vh]"
+            cardClassName="w-[60vw] max-h-full"
             cardRef={(card) => {
               cardRefs.current[i] = card;
             }}
