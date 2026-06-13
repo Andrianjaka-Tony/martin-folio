@@ -5,6 +5,7 @@ set -euo pipefail
 SERVER="ubuntu@2.24.13.213"
 SSH_KEY="$HOME/.ssh/martin_folio"
 REMOTE_DIR="/var/www/martin-folio"
+SITE_URL="https://martinrivet.com"
 
 cd "$(dirname "$0")"
 
@@ -12,11 +13,11 @@ echo "==> Build (export statique)"
 npm run build
 
 echo "==> Synchronisation vers $SERVER:$REMOTE_DIR"
-rsync -avz --delete \
+rsync -avz --delete --exclude='.DS_Store' \
   -e "ssh -i $SSH_KEY" \
   out/ "$SERVER:$REMOTE_DIR/"
 
 echo "==> Vérification"
-curl -s -o /dev/null -w "HTTP %{http_code}\n" http://2.24.13.213/
+curl -s -o /dev/null -w "HTTP %{http_code}\n" "$SITE_URL/"
 
-echo "✅ Déploiement terminé : http://2.24.13.213"
+echo "✅ Déploiement terminé : $SITE_URL"
