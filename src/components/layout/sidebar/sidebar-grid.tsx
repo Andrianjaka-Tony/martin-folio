@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useMemo, useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 
@@ -11,16 +11,22 @@ import { VideoProject } from "@/types/project.type";
 
 import { PROJECTS } from "@/data/projects.data";
 
+// PROJECTS is static — compute the video subset once instead of on every render.
+const VIDEO_PROJECTS = PROJECTS.filter((project) => project.type === "video") as VideoProject[];
+
 type Props = {
   category: SidebarCategory;
 };
 export function SidebarGrid({ category }: Props) {
   const ref = useRef(null);
 
-  let projects: VideoProject[] = PROJECTS.filter((project) => project.type === "video");
-  if (category !== "all") {
-    projects = projects.filter((project) => project.categories.includes(category));
-  }
+  const projects = useMemo(
+    () =>
+      category === "all"
+        ? VIDEO_PROJECTS
+        : VIDEO_PROJECTS.filter((project) => project.categories.includes(category)),
+    [category],
+  );
 
   const isFirstRender = useRef(true);
 
@@ -47,7 +53,7 @@ export function SidebarGrid({ category }: Props) {
       className="mt-3 grid grid-cols-2 gap-2 md:gap-3 text-white text-xs uppercase tracking-tight leading-none"
     >
       {projects.map((video) => (
-        <SidebarCard key={video.id} video={video as VideoProject} />
+        <SidebarCard key={video.id} video={video} />
       ))}
     </div>
   );
