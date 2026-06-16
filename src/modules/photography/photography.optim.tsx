@@ -2,7 +2,6 @@
 
 import ReactLenis, { useLenis } from "lenis/react";
 
-import { PROJECTS } from "@/data/projects.data";
 import { PhotoProject } from "@/types/project.type";
 
 import { useEffect, useRef } from "react";
@@ -10,6 +9,8 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { CustomEase } from "gsap/CustomEase";
 import { useIsMobile } from "@/hooks/use-is-mobile";
+import { useProjects } from "@/providers/loading.provider";
+import { mediaUrl } from "@/lib/media";
 
 gsap.registerPlugin(CustomEase);
 
@@ -41,7 +42,7 @@ function PhotographyMobile() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
   const imgRefs = useRef<(HTMLImageElement | null)[]>([]);
-  const projects = PROJECTS.filter((project) => project.type === "photo");
+  const projects = useProjects().filter((p): p is PhotoProject => p.type === "photo");
 
   useGSAP(
     () => {
@@ -105,7 +106,7 @@ function PhotographyDesktop() {
   const mainRef = useRef<HTMLElement>(null);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
   const imgRefs = useRef<(HTMLImageElement | null)[]>([]);
-  const projects = PROJECTS.filter((project) => project.type === "photo");
+  const projects = useProjects().filter((p): p is PhotoProject => p.type === "photo");
 
   useGSAP(
     () => {
@@ -185,7 +186,7 @@ function ProjectImage({
       <div className="absolute inset-0 top-1/2 left-1/2 -translate-y-1/2 w-full h-full">
         <img
           ref={imgRef}
-          src={project.source}
+          src={mediaUrl(project.source)}
           className="w-full h-full object-cover"
           style={{ scale: PARALLAX_SCALE, willChange: "transform" }}
         />

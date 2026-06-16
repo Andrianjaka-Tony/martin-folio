@@ -13,7 +13,8 @@ echo "==> Build (export statique)"
 npm run build
 
 echo "==> Synchronisation vers $SERVER:$REMOTE_DIR"
-rsync -avz --delete --exclude='.DS_Store' \
+# Media + content.json live in /var/www/media on the VPS (CMS-managed), never here.
+rsync -avz --delete --exclude='.DS_Store' --exclude='content.json' \
   -e "ssh -i $SSH_KEY" \
   out/ "$SERVER:$REMOTE_DIR/"
 

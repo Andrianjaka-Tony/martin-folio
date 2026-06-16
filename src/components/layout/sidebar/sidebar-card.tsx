@@ -1,4 +1,5 @@
 import { VideoProject } from "@/types/project.type";
+import { mediaUrl } from "@/lib/media";
 
 type Props = {
   video: VideoProject;
@@ -7,7 +8,7 @@ export function SidebarCard({ video }: Props) {
   return (
     <div className="project-card relative w-full" style={{ aspectRatio: 232 / 220, opacity: 0 }}>
       <img
-        src={video.placeholder}
+        src={mediaUrl(video.placeholder)}
         alt={video.title}
         className="w-full object-cover"
         style={{ aspectRatio: 232 / 220 }}

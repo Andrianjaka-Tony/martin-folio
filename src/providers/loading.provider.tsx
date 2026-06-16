@@ -2,7 +2,8 @@
 
 import { createContext, useContext, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { preloadAllAssets } from "@/lib/preload-assets";
+import { preloadAssets } from "@/lib/preload-assets";
+import { Project } from "@/types/project.type";
 import { LoadingScreen } from "@/components/layout/loading-screen/loading-screen";
 import { animateOutLoadingScreen } from "@/components/layout/loading-screen/loading-screen.anime";
 
@@ -11,11 +12,13 @@ const ROUTES = ["/", "/photography"];
 type LoadingContextType = {
   isLoading: boolean;
   progress: number;
+  projects: Project[];
 };
 
 const loadingContextDefaultValue: LoadingContextType = {
   isLoading: true,
   progress: 0,
+  projects: [],
 };
 
 export const LoadingContext = createContext<LoadingContextType>(loadingContextDefaultValue);
@@ -25,20 +28,39 @@ export function LoadingProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
   const [isMounted, setIsMounted] = useState(true);
   const [progress, setProgress] = useState(0);
+  const [projects, setProjects] = useState<Project[]>([]);
 
   useEffect(() => {
     ROUTES.forEach((route) => router.prefetch(route));
 
-    preloadAllAssets((loaded, total) => {
-      setProgress(Math.round((loaded / total) * 100));
-    }).then(() => {
+    let cancelled = false;
+    (async () => {
+      let loaded: Project[] = [];
+      try {
+        const res = await fetch("/content.json", { cache: "no-store" });
+        loaded = (await res.json()).projects ?? [];
+      } catch {
+        loaded = [];
+      }
+      if (cancelled) return;
+      setProjects(loaded);
+
+      await preloadAssets(loaded, (done, total) =>
+        setProgress(total ? Math.round((done / total) * 100) : 100),
+      );
+      if (cancelled) return;
+
       setIsLoading(false);
       animateOutLoadingScreen(() => setIsMounted(false));
-    });
-  }, []);
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [router]);
 
   return (
-    <LoadingContext.Provider value={{ isLoading, progress }}>
+    <LoadingContext.Provider value={{ isLoading, progress, projects }}>
       {isMounted && <LoadingScreen />}
       {children}
     </LoadingContext.Provider>
@@ -52,6 +74,8 @@ export const useLoading = () => {
   }
   return context;
 };
+
+export const useProjects = () => useLoading().projects;
 
 export function PageGate({ children }: { children: React.ReactNode }) {
   const { isLoading } = useLoading();

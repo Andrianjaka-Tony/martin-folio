@@ -1,18 +1,17 @@
 "use client";
 
-import { PROJECTS as P } from "@/data/projects.data";
 import { VideoPlayer } from "@/modules/home/components/video-player";
 import { VideoProject } from "@/types/project.type";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import gsap from "gsap";
 import { CustomEase } from "gsap/CustomEase";
 import { useFullScreen } from "@/providers/full-screen.provider";
 import { useVideoNav } from "@/providers/video-nav.provider";
+import { useProjects } from "@/providers/loading.provider";
 
 gsap.registerPlugin(CustomEase);
 CustomEase.create("vt", "M0,0 C0.48,0.02 0.16,1.01 1,1");
 
-const PROJECTS = P.filter((project) => project.type === "video");
 const duration = 1.1;
 
 // ─── Direction : bas ─────────────────────────────────────────────────────────
@@ -80,6 +79,14 @@ function animateInUp(el: HTMLElement) {
 // ─────────────────────────────────────────────────────────────────────────────
 
 export function VideoList() {
+  const allProjects = useProjects();
+  const projects = useMemo(
+    () => allProjects.filter((p): p is VideoProject => p.type === "video"),
+    [allProjects],
+  );
+  const projectsRef = useRef(projects);
+  projectsRef.current = projects;
+
   const [currentIndex, setCurrentIndex] = useState(0);
   const currentIndexRef = useRef(0);
   const isAnimating = useRef(false);
@@ -97,10 +104,11 @@ export function VideoList() {
       if (isFullScreenRef.current) return;
       if (isAnimating.current) return;
 
+      const projects = projectsRef.current;
       const current = currentIndexRef.current;
       const next = current + dir;
 
-      if (next < 0 || next >= PROJECTS.length) return;
+      if (next < 0 || next >= projects.length) return;
 
       const currentEl = videoRefs.current[current];
       const nextEl = videoRefs.current[next];
@@ -128,7 +136,7 @@ export function VideoList() {
         }, 200);
       };
 
-      navigate(PROJECTS[next] as VideoProject, dir);
+      navigate(projects[next], dir);
 
       if (dir > 0) {
         animateOutDown(currentEl, onComplete);
@@ -168,7 +176,7 @@ export function VideoList() {
 
   return (
     <main id="video-list" className="relative w-screen h-dvh overflow-hidden">
-      {PROJECTS.map((project, i) => (
+      {projects.map((project, i) => (
         <div
           key={project.id}
           ref={(el) => {
@@ -182,7 +190,7 @@ export function VideoList() {
                 : "polygon(0% 100%, 100% 100%, 100% 100%, 0% 100%)",
           }}
         >
-          <VideoPlayer video={project as VideoProject} isActive={currentIndex === i} />
+          <VideoPlayer video={project} isActive={currentIndex === i} />
         </div>
       ))}
     </main>

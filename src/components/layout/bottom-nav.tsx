@@ -1,17 +1,16 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import gsap from "gsap";
 import { DelimitedText } from "@/components/shared/delimited-text";
 import { VideoProjectDetails } from "@/components/layout/video-project-details";
 import { NavLinks } from "@/components/layout/navbar";
+import { mediaUrl } from "@/lib/media";
 import { useSidebar } from "@/providers/sidebar.provider";
-import { useLoading } from "@/providers/loading.provider";
+import { useLoading, useProjects } from "@/providers/loading.provider";
 import { useVideoNav } from "@/providers/video-nav.provider";
 import { VideoProject } from "@/types/project.type";
-import { PROJECTS as P } from "@/data/projects.data";
 
-const PROJECTS = P.filter((p) => p.type === "video") as VideoProject[];
 const DELAY_AFTER_LOADER = 0.9;
 const DELAY_DEFAULT = 0.2;
 
@@ -27,9 +26,14 @@ export function BottomNav() {
   const { open } = useSidebar();
   const { isLoading } = useLoading();
   const { video: navVideo } = useVideoNav();
+  const allProjects = useProjects();
+  const PROJECTS = useMemo(
+    () => allProjects.filter((p): p is VideoProject => p.type === "video"),
+    [allProjects],
+  );
   const loaderWasShown = useRef(isLoading);
 
-  const [displayedVideo, setDisplayedVideo] = useState<VideoProject>(PROJECTS[0]);
+  const [displayedVideo, setDisplayedVideo] = useState<VideoProject | null>(null);
   const [nextVideo, setNextVideo] = useState<VideoProject | null>(null);
   const [detailsOpen, setDetailsOpen] = useState(false);
 
@@ -40,6 +44,11 @@ export function BottomNav() {
   const incomingImgRef = useRef<HTMLImageElement>(null);
   const outgoingTextRef = useRef<HTMLDivElement>(null);
   const incomingTextRef = useRef<HTMLDivElement>(null);
+
+  // Initialise the indicator with the first video once content has loaded.
+  useEffect(() => {
+    if (!displayedVideo && PROJECTS.length) setDisplayedVideo(PROJECTS[0]);
+  }, [PROJECTS, displayedVideo]);
 
   useEffect(() => {
     if (!detailsOpen) return;
@@ -61,6 +70,7 @@ export function BottomNav() {
   }, [isLoading]);
 
   useEffect(() => {
+    if (!navVideo || !displayedVideo) return;
     if (navVideo.id === displayedVideo.id) return;
     if (isAnimating.current) return;
 
@@ -78,7 +88,7 @@ export function BottomNav() {
 
     isAnimating.current = true;
     setNextVideo(navVideo);
-  }, [navVideo, displayedVideo]);
+  }, [navVideo, displayedVideo, PROJECTS]);
 
   // Runs after React updates the DOM with the new displayedVideo — safe to reset transforms here
   useLayoutEffect(() => {
@@ -136,44 +146,48 @@ export function BottomNav() {
         id="video-indicator-group"
         className="group relative h-full w-fit max-md:w-full max-md:h-20"
       >
-        <VideoProjectDetails details={displayedVideo.details} open={detailsOpen} />
-        <div
-          id="video-indicator"
-          onClick={() => setDetailsOpen((prev) => !prev)}
-          className="w-fit bg-white/10 p-2 h-full flex items-center backgrop-blured cursor-pointer! transition-colors duration-200 group-hover:bg-white/20 max-md:w-full"
-        >
-          <div className="relative h-full" style={{ aspectRatio: "1.5" }}>
-            <img
-              ref={outgoingImgRef}
-              className="h-full w-full object-cover"
-              src={displayedVideo.placeholder}
-              alt={displayedVideo.title}
-            />
-            {nextVideo && (
-              <img
-                ref={incomingImgRef}
-                className="absolute inset-0 h-full w-full object-cover"
-                src={nextVideo.placeholder}
-                alt={nextVideo.title}
-              />
-            )}
-          </div>
-
-          {/* py-0.5 px-2 accommodates DelimitedText brackets that extend ~2px top/bottom and ~7px left/right */}
-          <div className="w-48 flex items-center justify-center overflow-hidden relative py-0.5 px-2 max-md:w-auto max-md:flex-1">
-            <div ref={outgoingTextRef}>
-              <DelimitedText className="cursor-pointer!">{displayedVideo.title}</DelimitedText>
-            </div>
-            {nextVideo && (
-              <div
-                ref={incomingTextRef}
-                className="absolute inset-0 flex items-center justify-center"
-              >
-                <DelimitedText className="cursor-pointer!">{nextVideo.title}</DelimitedText>
+        {displayedVideo && (
+          <>
+            <VideoProjectDetails details={displayedVideo.details} open={detailsOpen} />
+            <div
+              id="video-indicator"
+              onClick={() => setDetailsOpen((prev) => !prev)}
+              className="w-fit bg-white/10 p-2 h-full flex items-center backgrop-blured cursor-pointer! transition-colors duration-200 group-hover:bg-white/20 max-md:w-full"
+            >
+              <div className="relative h-full" style={{ aspectRatio: "1.5" }}>
+                <img
+                  ref={outgoingImgRef}
+                  className="h-full w-full object-cover"
+                  src={mediaUrl(displayedVideo.placeholder)}
+                  alt={displayedVideo.title}
+                />
+                {nextVideo && (
+                  <img
+                    ref={incomingImgRef}
+                    className="absolute inset-0 h-full w-full object-cover"
+                    src={mediaUrl(nextVideo.placeholder)}
+                    alt={nextVideo.title}
+                  />
+                )}
               </div>
-            )}
-          </div>
-        </div>
+
+              {/* py-0.5 px-2 accommodates DelimitedText brackets that extend ~2px top/bottom and ~7px left/right */}
+              <div className="w-48 flex items-center justify-center overflow-hidden relative py-0.5 px-2 max-md:w-auto max-md:flex-1">
+                <div ref={outgoingTextRef}>
+                  <DelimitedText className="cursor-pointer!">{displayedVideo.title}</DelimitedText>
+                </div>
+                {nextVideo && (
+                  <div
+                    ref={incomingTextRef}
+                    className="absolute inset-0 flex items-center justify-center"
+                  >
+                    <DelimitedText className="cursor-pointer!">{nextVideo.title}</DelimitedText>
+                  </div>
+                )}
+              </div>
+            </div>
+          </>
+        )}
       </div>
 
       <div className="md:contents max-md:flex max-md:gap-1 max-md:w-full">

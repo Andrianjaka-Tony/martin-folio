@@ -39,3 +39,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# CMS — media served from the VPS (/var/www/media), not committed
+/public/videos/
+/public/media/
+/public/images/video-placeholder/
+/public/images/*_photo_*.webp
+/cms/content.db

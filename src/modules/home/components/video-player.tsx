@@ -12,6 +12,7 @@ import { useFullScreen } from "@/providers/full-screen.provider";
 import { useSidebar } from "@/providers/sidebar.provider";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { getAsset } from "@/lib/preload-assets";
+import { mediaUrl } from "@/lib/media";
 
 type Props = { video: VideoProject; isActive: boolean };
 export function VideoPlayer({ video, isActive }: Props) {
@@ -118,7 +119,7 @@ export function VideoPlayer({ video, isActive }: Props) {
     const el = cached ?? document.createElement("video");
 
     if (!cached) {
-      el.src = video.source;
+      el.src = mediaUrl(video.source);
       el.preload = "auto";
     }
     el.muted = true;

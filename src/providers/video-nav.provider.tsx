@@ -1,26 +1,32 @@
 "use client";
 
-import { createContext, useContext, useState } from "react";
-import { PROJECTS as P } from "@/data/projects.data";
+import { createContext, useContext, useEffect, useState } from "react";
 import { VideoProject } from "@/types/project.type";
-
-const PROJECTS = P.filter((p) => p.type === "video") as VideoProject[];
+import { useProjects } from "@/providers/loading.provider";
 
 type VideoNavContextType = {
-  video: VideoProject;
+  video: VideoProject | null;
   direction: 1 | -1;
   navigate: (video: VideoProject, direction: 1 | -1) => void;
 };
 
 const VideoNavContext = createContext<VideoNavContextType>({
-  video: PROJECTS[0],
+  video: null,
   direction: 1,
   navigate: () => {},
 });
 
 export function VideoNavProvider({ children }: { children: React.ReactNode }) {
-  const [video, setVideo] = useState<VideoProject>(PROJECTS[0]);
+  const projects = useProjects();
+  const [video, setVideo] = useState<VideoProject | null>(null);
   const [direction, setDirection] = useState<1 | -1>(1);
+
+  // Default to the first video once content has loaded.
+  useEffect(() => {
+    if (video) return;
+    const first = projects.find((p): p is VideoProject => p.type === "video");
+    if (first) setVideo(first);
+  }, [projects, video]);
 
   const navigate = (v: VideoProject, d: 1 | -1) => {
     setVideo(v);

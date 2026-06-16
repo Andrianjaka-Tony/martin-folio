@@ -8,25 +8,21 @@ import { SidebarCard } from "@/components/layout/sidebar/sidebar-card";
 import { SidebarCategory } from "@/components/layout/sidebar/sidebar.type";
 
 import { VideoProject } from "@/types/project.type";
-
-import { PROJECTS } from "@/data/projects.data";
-
-// PROJECTS is static — compute the video subset once instead of on every render.
-const VIDEO_PROJECTS = PROJECTS.filter((project) => project.type === "video") as VideoProject[];
+import { useProjects } from "@/providers/loading.provider";
 
 type Props = {
   category: SidebarCategory;
 };
 export function SidebarGrid({ category }: Props) {
   const ref = useRef(null);
+  const allProjects = useProjects();
 
-  const projects = useMemo(
-    () =>
-      category === "all"
-        ? VIDEO_PROJECTS
-        : VIDEO_PROJECTS.filter((project) => project.categories.includes(category)),
-    [category],
-  );
+  const projects = useMemo(() => {
+    const videos = allProjects.filter((p): p is VideoProject => p.type === "video");
+    return category === "all"
+      ? videos
+      : videos.filter((project) => project.categories.includes(category));
+  }, [allProjects, category]);
 
   const isFirstRender = useRef(true);
 
