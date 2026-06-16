@@ -1,0 +1,900 @@
+{
+  "projects": [
+    {
+      "id": "bolzy",
+      "type": "video",
+      "title": "Bolzy",
+      "source": "/media/videos/bolzy.mp4",
+      "placeholder": "/media/images/video-placeholder/placeholder_1.webp",
+      "categories": [
+        "sport"
+      ],
+      "details": [
+        {
+          "title": "Director",
+          "content": "Martin Rivet"
+        },
+        {
+          "title": "Production Company",
+          "content": "Iconoclast"
+        },
+        {
+          "title": "Music",
+          "content": "Sebastian Tellier"
+        },
+        {
+          "title": "DOP",
+          "content": "Khalil Joreige"
+        }
+      ]
+    },
+    {
+      "id": "canyon-herolux",
+      "type": "video",
+      "title": "Canyon Herolux",
+      "source": "/media/videos/canyon_herolux.mp4",
+      "placeholder": "/media/images/video-placeholder/placeholder_2.webp",
+      "categories": [
+        "auto",
+        "sport"
+      ],
+      "details": [
+        {
+          "title": "Starring",
+          "content": "Mathieu van der Poel"
+        },
+        {
+          "title": "Production Company",
+          "content": "Division"
+        },
+        {
+          "title": "Music",
+          "content": "Flume"
+        },
+        {
+          "title": "DOP",
+          "content": "Hélène Louvart"
+        }
+      ]
+    },
+    {
+      "id": "cassandre-weleda",
+      "type": "video",
+      "title": "Cassandre Weleda",
+      "source": "/media/videos/cassandre_weleda.mp4",
+      "placeholder": "/media/images/video-placeholder/placeholder_3.webp",
+      "categories": [
+        "lifestyle"
+      ],
+      "details": [
+        {
+          "title": "Starring",
+          "content": "Cassandre Beaugrand"
+        },
+        {
+          "title": "Production Company",
+          "content": "Wanda"
+        },
+        {
+          "title": "Music",
+          "content": "Clara Luciani"
+        },
+        {
+          "title": "DOP",
+          "content": "Claire Mathon"
+        }
+      ]
+    },
+    {
+      "id": "decathlon-outdoor",
+      "type": "video",
+      "title": "Decathlon Outdoor",
+      "source": "/media/videos/decathlon_outdoor.mp4",
+      "placeholder": "/media/images/video-placeholder/placeholder_4.webp",
+      "categories": [
+        "sport"
+      ],
+      "details": [
+        {
+          "title": "Client",
+          "content": "Decathlon"
+        },
+        {
+          "title": "Production Company",
+          "content": "Quad"
+        },
+        {
+          "title": "Music",
+          "content": "Bonobo"
+        },
+        {
+          "title": "DOP",
+          "content": "Benoît Debie"
+        }
+      ]
+    },
+    {
+      "id": "decathlon-outdoor-thenextstep",
+      "type": "video",
+      "title": "Decathlon — Next Step",
+      "source": "/media/videos/decathlon_outdoor_thenextstep.mp4",
+      "placeholder": "/media/images/video-placeholder/placeholder_5.webp",
+      "categories": [
+        "sport"
+      ],
+      "details": [
+        {
+          "title": "Client",
+          "content": "Decathlon"
+        },
+        {
+          "title": "Production Company",
+          "content": "Iconoclast"
+        },
+        {
+          "title": "Music",
+          "content": "Jon Hopkins"
+        },
+        {
+          "title": "DOP",
+          "content": "Sean Price Williams"
+        }
+      ]
+    },
+    {
+      "id": "deeperintogobi",
+      "type": "video",
+      "title": "Deeper Into Gobi",
+      "source": "/media/videos/deeperintogobi.mp4",
+      "placeholder": "/media/images/video-placeholder/placeholder_6.webp",
+      "categories": [
+        "documentary"
+      ],
+      "details": [
+        {
+          "title": "Director",
+          "content": "Martin Rivet"
+        },
+        {
+          "title": "Production Company",
+          "content": "Pulse Films"
+        },
+        {
+          "title": "Music",
+          "content": "Nils Frahm"
+        },
+        {
+          "title": "Editor",
+          "content": "Yann Dedet"
+        }
+      ]
+    },
+    {
+      "id": "exod-airsation",
+      "type": "video",
+      "title": "Exod Airsation",
+      "source": "/media/videos/exod_airsation.mp4",
+      "placeholder": "/media/images/video-placeholder/placeholder_7.webp",
+      "categories": [
+        "sport",
+        "tech"
+      ],
+      "details": [
+        {
+          "title": "Client",
+          "content": "Exod"
+        },
+        {
+          "title": "Production Company",
+          "content": "Division"
+        },
+        {
+          "title": "Music",
+          "content": "Floating Points"
+        },
+        {
+          "title": "DOP",
+          "content": "Robbie Ryan"
+        }
+      ]
+    },
+    {
+      "id": "feroe",
+      "type": "video",
+      "title": "Feroe",
+      "source": "/media/videos/feroe.mp4",
+      "placeholder": "/media/images/video-placeholder/placeholder_8.webp",
+      "categories": [
+        "documentary"
+      ],
+      "details": [
+        {
+          "title": "Director",
+          "content": "Martin Rivet"
+        },
+        {
+          "title": "Production Company",
+          "content": "Caviar"
+        },
+        {
+          "title": "Music",
+          "content": "Ólafur Arnalds"
+        },
+        {
+          "title": "DOP",
+          "content": "Darius Khondji"
+        }
+      ]
+    },
+    {
+      "id": "giant-anthem",
+      "type": "video",
+      "title": "Giant Anthem",
+      "source": "/media/videos/giant_anthem.mp4",
+      "placeholder": "/media/images/video-placeholder/placeholder_9.webp",
+      "categories": [
+        "sport"
+      ],
+      "details": [
+        {
+          "title": "Client",
+          "content": "Giant Bicycles"
+        },
+        {
+          "title": "Production Company",
+          "content": "Stink"
+        },
+        {
+          "title": "Music",
+          "content": "Four Tet"
+        },
+        {
+          "title": "DOP",
+          "content": "Matthias Pilz"
+        }
+      ]
+    },
+    {
+      "id": "gin40",
+      "type": "video",
+      "title": "Gin 40",
+      "source": "/media/videos/gin40.mp4",
+      "placeholder": "/media/images/video-placeholder/placeholder_10.webp",
+      "categories": [
+        "auto",
+        "lifestyle"
+      ],
+      "details": [
+        {
+          "title": "Starring",
+          "content": "Adèle Exarchopoulos"
+        },
+        {
+          "title": "Production Company",
+          "content": "Wanda"
+        },
+        {
+          "title": "Music",
+          "content": "Air"
+        },
+        {
+          "title": "DOP",
+          "content": "Hélène Louvart"
+        }
+      ]
+    },
+    {
+      "id": "gorille",
+      "type": "video",
+      "title": "Gorille",
+      "source": "/media/videos/gorille.mp4",
+      "placeholder": "/media/images/video-placeholder/placeholder_11.webp",
+      "categories": [
+        "documentary"
+      ],
+      "details": [
+        {
+          "title": "Director",
+          "content": "Martin Rivet"
+        },
+        {
+          "title": "Production Company",
+          "content": "Pulse Films"
+        },
+        {
+          "title": "Music",
+          "content": "Max Richter"
+        },
+        {
+          "title": "Editor",
+          "content": "Joe Walker"
+        }
+      ]
+    },
+    {
+      "id": "jeep-lourylag",
+      "type": "video",
+      "title": "Jeep Lourylag",
+      "source": "/media/videos/jeep_lourylag.mp4",
+      "placeholder": "/media/images/video-placeholder/placeholder_12.webp",
+      "categories": [
+        "auto"
+      ],
+      "details": [
+        {
+          "title": "Starring",
+          "content": "Naomi Osaka, Kaia Gerber, Vince Staples, Quenlin Blackwell"
+        },
+        {
+          "title": "Music",
+          "content": "Vince Staples"
+        },
+        {
+          "title": "Production Company",
+          "content": "Smugglier"
+        },
+        {
+          "title": "DOP",
+          "content": "Ryan Marie Helfant"
+        }
+      ]
+    },
+    {
+      "id": "knowledge",
+      "type": "video",
+      "title": "Knowledge",
+      "source": "/media/videos/knowledge.mp4",
+      "placeholder": "/media/images/video-placeholder/placeholder_13.webp",
+      "categories": [
+        "documentary",
+        "tech"
+      ],
+      "details": [
+        {
+          "title": "Director",
+          "content": "Martin Rivet"
+        },
+        {
+          "title": "Production Company",
+          "content": "Caviar"
+        },
+        {
+          "title": "Music",
+          "content": "Aphex Twin"
+        },
+        {
+          "title": "DOP",
+          "content": "Bradford Young"
+        }
+      ]
+    },
+    {
+      "id": "papacraft-one-part",
+      "type": "video",
+      "title": "Papacraft One Part",
+      "source": "/media/videos/papacraft_one_part.mp4",
+      "placeholder": "/media/images/video-placeholder/placeholder_14.webp",
+      "categories": [
+        "tech"
+      ],
+      "details": [
+        {
+          "title": "Client",
+          "content": "Papacraft"
+        },
+        {
+          "title": "Production Company",
+          "content": "Stink"
+        },
+        {
+          "title": "Music",
+          "content": "Jamie xx"
+        },
+        {
+          "title": "DOP",
+          "content": "Linus Sandgren"
+        }
+      ]
+    },
+    {
+      "id": "trailer-resilience",
+      "type": "video",
+      "title": "Trailer Resilience",
+      "source": "/media/videos/trailer_resilience.mp4",
+      "placeholder": "/media/images/video-placeholder/placeholder_1.webp",
+      "categories": [
+        "documentary",
+        "sport"
+      ],
+      "details": [
+        {
+          "title": "Director",
+          "content": "Martin Rivet"
+        },
+        {
+          "title": "Production Company",
+          "content": "Iconoclast"
+        },
+        {
+          "title": "Music",
+          "content": "Hans Zimmer"
+        },
+        {
+          "title": "Editor",
+          "content": "Walter Murch"
+        }
+      ]
+    },
+    {
+      "id": "aigle-photo-1",
+      "type": "photo",
+      "title": "Aigle Photo 1",
+      "source": "/media/images/aigle_photo_1.webp",
+      "aspectRatio": 0.75,
+      "categories": [
+        "lifestyle",
+        "sport"
+      ]
+    },
+    {
+      "id": "aigle-photo-2",
+      "type": "photo",
+      "title": "Aigle Photo 2",
+      "source": "/media/images/aigle_photo_2.webp",
+      "aspectRatio": 0.6666666666666666,
+      "categories": [
+        "lifestyle",
+        "sport"
+      ]
+    },
+    {
+      "id": "aigle-photo-3",
+      "type": "photo",
+      "title": "Aigle Photo 3",
+      "source": "/media/images/aigle_photo_3.webp",
+      "aspectRatio": 1,
+      "categories": [
+        "lifestyle",
+        "sport"
+      ]
+    },
+    {
+      "id": "aigle-photo-4",
+      "type": "photo",
+      "title": "Aigle Photo 4",
+      "source": "/media/images/aigle_photo_4.webp",
+      "aspectRatio": 0.8,
+      "categories": [
+        "lifestyle",
+        "sport"
+      ]
+    },
+    {
+      "id": "aigle-photo-5",
+      "type": "photo",
+      "title": "Aigle Photo 5",
+      "source": "/media/images/aigle_photo_5.webp",
+      "aspectRatio": 1,
+      "categories": [
+        "lifestyle",
+        "sport"
+      ]
+    },
+    {
+      "id": "aigle-photo-6",
+      "type": "photo",
+      "title": "Aigle Photo 6",
+      "source": "/media/images/aigle_photo_6.webp",
+      "aspectRatio": 0.6666666666666666,
+      "categories": [
+        "lifestyle",
+        "sport"
+      ]
+    },
+    {
+      "id": "aigle-photo-7",
+      "type": "photo",
+      "title": "Aigle Photo 7",
+      "source": "/media/images/aigle_photo_7.webp",
+      "aspectRatio": 0.75,
+      "categories": [
+        "lifestyle",
+        "sport"
+      ]
+    },
+    {
+      "id": "aigle-photo-8",
+      "type": "photo",
+      "title": "Aigle Photo 8",
+      "source": "/media/images/aigle_photo_8.webp",
+      "aspectRatio": 1,
+      "categories": [
+        "lifestyle",
+        "sport"
+      ]
+    },
+    {
+      "id": "aigle-photo-9",
+      "type": "photo",
+      "title": "Aigle Photo 9",
+      "source": "/media/images/aigle_photo_9.webp",
+      "aspectRatio": 0.6666666666666666,
+      "categories": [
+        "lifestyle",
+        "sport"
+      ]
+    },
+    {
+      "id": "aigle-photo-10",
+      "type": "photo",
+      "title": "Aigle Photo 10",
+      "source": "/media/images/aigle_photo_10.webp",
+      "aspectRatio": 1,
+      "categories": [
+        "lifestyle",
+        "sport"
+      ]
+    },
+    {
+      "id": "aigle-photo-11",
+      "type": "photo",
+      "title": "Aigle Photo 11",
+      "source": "/media/images/aigle_photo_11.webp",
+      "aspectRatio": 0.6666666666666666,
+      "categories": [
+        "lifestyle",
+        "sport"
+      ]
+    },
+    {
+      "id": "aigle-photo-12",
+      "type": "photo",
+      "title": "Aigle Photo 12",
+      "source": "/media/images/aigle_photo_12.webp",
+      "aspectRatio": 0.8,
+      "categories": [
+        "lifestyle",
+        "sport"
+      ]
+    },
+    {
+      "id": "aigle-photo-13",
+      "type": "photo",
+      "title": "Aigle Photo 13",
+      "source": "/media/images/aigle_photo_13.webp",
+      "aspectRatio": 0.6666666666666666,
+      "categories": [
+        "lifestyle",
+        "sport"
+      ]
+    },
+    {
+      "id": "aigle-photo-14",
+      "type": "photo",
+      "title": "Aigle Photo 14",
+      "source": "/media/images/aigle_photo_14.webp",
+      "aspectRatio": 0.75,
+      "categories": [
+        "lifestyle",
+        "sport"
+      ]
+    },
+    {
+      "id": "aigle-photo-15",
+      "type": "photo",
+      "title": "Aigle Photo 15",
+      "source": "/media/images/aigle_photo_15.webp",
+      "aspectRatio": 0.8,
+      "categories": [
+        "lifestyle",
+        "sport"
+      ]
+    },
+    {
+      "id": "aigle-photo-16",
+      "type": "photo",
+      "title": "Aigle Photo 16",
+      "source": "/media/images/aigle_photo_16.webp",
+      "aspectRatio": 1,
+      "categories": [
+        "lifestyle",
+        "sport"
+      ]
+    },
+    {
+      "id": "aigle-photo-17",
+      "type": "photo",
+      "title": "Aigle Photo 17",
+      "source": "/media/images/aigle_photo_17.webp",
+      "aspectRatio": 0.6666666666666666,
+      "categories": [
+        "lifestyle",
+        "sport"
+      ]
+    },
+    {
+      "id": "aigle-photo-18",
+      "type": "photo",
+      "title": "Aigle Photo 18",
+      "source": "/media/images/aigle_photo_18.webp",
+      "aspectRatio": 0.75,
+      "categories": [
+        "lifestyle",
+        "sport"
+      ]
+    },
+    {
+      "id": "aigle-photo-19",
+      "type": "photo",
+      "title": "Aigle Photo 19",
+      "source": "/media/images/aigle_photo_19.webp",
+      "aspectRatio": 0.8,
+      "categories": [
+        "lifestyle",
+        "sport"
+      ]
+    },
+    {
+      "id": "aigle-photo-20",
+      "type": "photo",
+      "title": "Aigle Photo 20",
+      "source": "/media/images/aigle_photo_20.webp",
+      "aspectRatio": 0.75,
+      "categories": [
+        "lifestyle",
+        "sport"
+      ]
+    },
+    {
+      "id": "aigle-photo-21",
+      "type": "photo",
+      "title": "Aigle Photo 21",
+      "source": "/media/images/aigle_photo_21.webp",
+      "aspectRatio": 1,
+      "categories": [
+        "lifestyle",
+        "sport"
+      ]
+    },
+    {
+      "id": "hoka-photo-1",
+      "type": "photo",
+      "title": "Hoka Photo 1",
+      "source": "/media/images/hoka_photo_1.webp",
+      "aspectRatio": 0.8,
+      "categories": [
+        "sport"
+      ]
+    },
+    {
+      "id": "hoka-photo-2",
+      "type": "photo",
+      "title": "Hoka Photo 2",
+      "source": "/media/images/hoka_photo_2.webp",
+      "aspectRatio": 0.6666666666666666,
+      "categories": [
+        "sport"
+      ]
+    },
+    {
+      "id": "hoka-photo-3",
+      "type": "photo",
+      "title": "Hoka Photo 3",
+      "source": "/media/images/hoka_photo_3.webp",
+      "aspectRatio": 1,
+      "categories": [
+        "sport"
+      ]
+    },
+    {
+      "id": "hoka-photo-4",
+      "type": "photo",
+      "title": "Hoka Photo 4",
+      "source": "/media/images/hoka_photo_4.webp",
+      "aspectRatio": 0.75,
+      "categories": [
+        "sport"
+      ]
+    },
+    {
+      "id": "ineos-photo-1",
+      "type": "photo",
+      "title": "Ineos Photo 1",
+      "source": "/media/images/ineos_photo_1.webp",
+      "aspectRatio": 0.6666666666666666,
+      "categories": [
+        "sport"
+      ]
+    },
+    {
+      "id": "ineos-photo-2",
+      "type": "photo",
+      "title": "Ineos Photo 2",
+      "source": "/media/images/ineos_photo_2.webp",
+      "aspectRatio": 0.8,
+      "categories": [
+        "sport"
+      ]
+    },
+    {
+      "id": "ineos-photo-4",
+      "type": "photo",
+      "title": "Ineos Photo 4",
+      "source": "/media/images/ineos_photo_4.webp",
+      "aspectRatio": 0.8,
+      "categories": [
+        "sport"
+      ]
+    },
+    {
+      "id": "ineos-photo-5",
+      "type": "photo",
+      "title": "Ineos Photo 5",
+      "source": "/media/images/ineos_photo_5.webp",
+      "aspectRatio": 1,
+      "categories": [
+        "sport"
+      ]
+    },
+    {
+      "id": "ineos-photo-6",
+      "type": "photo",
+      "title": "Ineos Photo 6",
+      "source": "/media/images/ineos_photo_6.webp",
+      "aspectRatio": 0.75,
+      "categories": [
+        "sport"
+      ]
+    },
+    {
+      "id": "ineos-photo-7",
+      "type": "photo",
+      "title": "Ineos Photo 7",
+      "source": "/media/images/ineos_photo_7.webp",
+      "aspectRatio": 0.6666666666666666,
+      "categories": [
+        "sport"
+      ]
+    },
+    {
+      "id": "ineos-photo-8",
+      "type": "photo",
+      "title": "Ineos Photo 8",
+      "source": "/media/images/ineos_photo_8.webp",
+      "aspectRatio": 0.75,
+      "categories": [
+        "sport"
+      ]
+    },
+    {
+      "id": "ineos-photo-9",
+      "type": "photo",
+      "title": "Ineos Photo 9",
+      "source": "/media/images/ineos_photo_9.webp",
+      "aspectRatio": 0.6666666666666666,
+      "categories": [
+        "sport"
+      ]
+    },
+    {
+      "id": "ineos-photo-10",
+      "type": "photo",
+      "title": "Ineos Photo 10",
+      "source": "/media/images/ineos_photo_10.webp",
+      "aspectRatio": 0.8,
+      "categories": [
+        "sport"
+      ]
+    },
+    {
+      "id": "ineos-photo-11",
+      "type": "photo",
+      "title": "Ineos Photo 11",
+      "source": "/media/images/ineos_photo_11.webp",
+      "aspectRatio": 0.6666666666666666,
+      "categories": [
+        "sport"
+      ]
+    },
+    {
+      "id": "ineos-photo-12",
+      "type": "photo",
+      "title": "Ineos Photo 12",
+      "source": "/media/images/ineos_photo_12.webp",
+      "aspectRatio": 1,
+      "categories": [
+        "sport"
+      ]
+    },
+    {
+      "id": "mongolie-photo-1",
+      "type": "photo",
+      "title": "Mongolie Photo 1",
+      "source": "/media/images/mongolie_photo_1.webp",
+      "aspectRatio": 0.75,
+      "categories": [
+        "documentary"
+      ]
+    },
+    {
+      "id": "mongolie-photo-2",
+      "type": "photo",
+      "title": "Mongolie Photo 2",
+      "source": "/media/images/mongolie_photo_2.webp",
+      "aspectRatio": 0.6666666666666666,
+      "categories": [
+        "documentary"
+      ]
+    },
+    {
+      "id": "mongolie-photo-3",
+      "type": "photo",
+      "title": "Mongolie Photo 3",
+      "source": "/media/images/mongolie_photo_3.webp",
+      "aspectRatio": 1,
+      "categories": [
+        "documentary"
+      ]
+    },
+    {
+      "id": "mongolie-photo-4",
+      "type": "photo",
+      "title": "Mongolie Photo 4",
+      "source": "/media/images/mongolie_photo_4.webp",
+      "aspectRatio": 0.75,
+      "categories": [
+        "documentary"
+      ]
+    },
+    {
+      "id": "mongolie-photo-5",
+      "type": "photo",
+      "title": "Mongolie Photo 5",
+      "source": "/media/images/mongolie_photo_5.webp",
+      "aspectRatio": 0.8,
+      "categories": [
+        "documentary"
+      ]
+    },
+    {
+      "id": "mongolie-photo-6",
+      "type": "photo",
+      "title": "Mongolie Photo 6",
+      "source": "/media/images/mongolie_photo_6.webp",
+      "aspectRatio": 1,
+      "categories": [
+        "documentary"
+      ]
+    },
+    {
+      "id": "mongolie-photo-7",
+      "type": "photo",
+      "title": "Mongolie Photo 7",
+      "source": "/media/images/mongolie_photo_7.webp",
+      "aspectRatio": 0.6666666666666666,
+      "categories": [
+        "documentary"
+      ]
+    },
+    {
+      "id": "mongolie-photo-8",
+      "type": "photo",
+      "title": "Mongolie Photo 8",
+      "source": "/media/images/mongolie_photo_8.webp",
+      "aspectRatio": 0.75,
+      "categories": [
+        "documentary"
+      ]
+    },
+    {
+      "id": "mongolie-photo-9",
+      "type": "photo",
+      "title": "Mongolie Photo 9",
+      "source": "/media/images/mongolie_photo_9.webp",
+      "aspectRatio": 0.6666666666666666,
+      "categories": [
+        "documentary"
+      ]
+    }
+  ]
+}

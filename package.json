@@ -5,7 +5,10 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "cms:seed": "tsx cms/seed.ts",
+    "cms:generate": "tsx cms/generate-content.ts",
+    "cms:build": "tsx cms/seed.ts && tsx cms/generate-content.ts"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
@@ -19,11 +22,14 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
+    "@types/better-sqlite3": "^7.6.13",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "babel-plugin-react-compiler": "1.0.0",
+    "better-sqlite3": "^12.10.1",
     "tailwindcss": "^4",
+    "tsx": "^4.22.4",
     "typescript": "^5"
   }
 }
