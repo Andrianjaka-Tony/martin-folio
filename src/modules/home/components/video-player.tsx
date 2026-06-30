@@ -13,6 +13,7 @@ import { useSidebar } from "@/providers/sidebar.provider";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { getAsset } from "@/lib/preload-assets";
 import { mediaUrl } from "@/lib/media";
+import { isFormField } from "@/lib/dom";
 
 type Props = { video: VideoProject; isActive: boolean };
 export function VideoPlayer({ video, isActive }: Props) {
@@ -146,6 +147,24 @@ export function VideoPlayer({ video, isActive }: Props) {
       videoRef.current.pause();
     }
   }, [isActive]);
+
+  // "F" enters fullscreen. Only attached for the visible video and only while
+  // NOT already in fullscreen (and on desktop): the cleanup removes it the
+  // moment we enter, so it never collides with VideoController's own "f"/Escape
+  // exit listener — only one of the two is ever bound at a time.
+  useEffect(() => {
+    if (!isActive || isFullScreen || isMobile) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (isFormField(document.activeElement)) return;
+      if (e.key === "f" || e.key === "F" || e.key === "Enter") {
+        e.preventDefault();
+        enterFullScreen();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isActive, isFullScreen, isMobile]);
 
   return (
     <div

@@ -6,6 +6,7 @@ import { VideoProject } from "@/types/project.type";
 import { useFullScreen } from "@/providers/full-screen.provider";
 import { Menos15Icon } from "@/components/icons/menos-15.icon";
 import { Plus15Icon } from "@/components/icons/plus-15.icon";
+import { isFormField } from "@/lib/dom";
 
 type Props = {
   video: VideoProject;
@@ -162,8 +163,7 @@ export function VideoController({ video, videoRef, onClose, autoHide = true }: P
     el.currentTime = ratio * el.duration;
   };
 
-  const toggleMute = (e: React.MouseEvent) => {
-    e.stopPropagation();
+  const setMute = () => {
     const el = videoRef.current;
     if (!el) return;
     gsap.killTweensOf(el, "volume");
@@ -187,6 +187,24 @@ export function VideoController({ video, videoRef, onClose, autoHide = true }: P
     scheduleHide();
   };
 
+  const toggleMute = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setMute();
+  };
+
+  // Nudge volume (↑/↓). Always unmutes; the Mute/Unmute label follows via isMuted.
+  const changeVolume = (delta: number) => {
+    const el = videoRef.current;
+    if (!el) return;
+    gsap.killTweensOf(el, "volume");
+    const current = el.muted ? 0 : el.volume;
+    const target = Math.max(0, Math.min(1, current + delta));
+    el.muted = false;
+    el.volume = current;
+    gsap.to(el, { volume: target, duration: 0.2, ease: "power2.out" });
+    setIsMuted(target === 0);
+  };
+
   const togglePlay = () => {
     const el = videoRef.current;
     if (!el) return;
@@ -195,8 +213,8 @@ export function VideoController({ video, videoRef, onClose, autoHide = true }: P
     scheduleHide();
   };
 
-  const handleClose = (e: React.MouseEvent) => {
-    e.stopPropagation();
+  const close = () => {
+    if (isClosingRef.current) return;
     isClosingRef.current = true;
     if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
     const el = videoRef.current;
@@ -221,6 +239,72 @@ export function VideoController({ video, videoRef, onClose, autoHide = true }: P
     });
   };
 
+  const handleClose = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    close();
+  };
+
+  // Keyboard shortcuts while in fullscreen: ← / → seek ±5s, Space toggles
+  // play/pause, m toggles mute, Escape / f exit. Each keypress also reveals the
+  // overlay. Routed through a ref so the listener (bound once) always sees the
+  // latest closure (e.g. isMuted).
+  const onKeyRef = useRef<(e: KeyboardEvent) => void>(() => {});
+  onKeyRef.current = (e: KeyboardEvent) => {
+    if (isFormField(document.activeElement)) return;
+    const el = videoRef.current;
+
+    // 0–9 → jump to 0%–90% of the duration.
+    if (el && el.duration && e.key >= "0" && e.key <= "9") {
+      el.currentTime = (Number(e.key) / 10) * el.duration;
+      showOverlay();
+      return;
+    }
+
+    switch (e.key) {
+      case "ArrowRight":
+        if (el) el.currentTime += 5;
+        break;
+      case "ArrowLeft":
+        if (el) el.currentTime -= 5;
+        break;
+      case "ArrowUp":
+        e.preventDefault();
+        changeVolume(0.1);
+        break;
+      case "ArrowDown":
+        e.preventDefault();
+        changeVolume(-0.1);
+        break;
+      case "Home":
+        if (el) el.currentTime = 0;
+        break;
+      case "End":
+        if (el && el.duration) el.currentTime = Math.max(0, el.duration - 0.1);
+        break;
+      case " ":
+        e.preventDefault(); // stop the page from scrolling
+        togglePlay();
+        break;
+      case "m":
+      case "M":
+        setMute();
+        break;
+      case "f":
+      case "F":
+      case "Escape":
+        close();
+        return;
+      default:
+        return;
+    }
+    showOverlay();
+  };
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => onKeyRef.current(e);
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   return (
     <div className="absolute inset-0 z-10 cursor-pointer text-white" onClick={togglePlay}>
       <div ref={wrapperRef} className="absolute inset-0" style={{ opacity: 0 }}>
@@ -231,7 +315,7 @@ export function VideoController({ video, videoRef, onClose, autoHide = true }: P
           {video.title}
         </div>
 
-        {/* Mute/Unmute — top left */}
+        {/* Mute/Unmute — bottom right */}
         <div className="absolute bottom-0 right-0 py-3 px-4 z-10">
           <button
             className="block text-xs tracking-tight uppercase text-right"

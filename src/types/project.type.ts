@@ -15,13 +15,24 @@ export type VideoProject = {
   details: Detail[];
 };
 
-export type PhotoProject = {
+// A single photo, belonging to a PhotoProject (the group).
+export type Photo = {
   id: string;
-  type: "photo";
-  title: string;
   source: string;
   aspectRatio: number;
-  categories: ProjectCategory[];
 };
 
-export type Project = VideoProject | PhotoProject;
+// A photo project groups several photos under a name + description.
+export type PhotoProject = {
+  id: string;
+  name: string;
+  description: string;
+  categories: ProjectCategory[];
+  photos: Photo[];
+};
+
+// Runtime content.json shape: videos and photo projects are two separate lists.
+export type Content = {
+  projects: VideoProject[];
+  photoProjects: PhotoProject[];
+};

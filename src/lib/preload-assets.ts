@@ -1,5 +1,5 @@
 import { mediaUrl } from "@/lib/media";
-import { Project, PhotoProject, VideoProject } from "@/types/project.type";
+import { PhotoProject, VideoProject } from "@/types/project.type";
 
 // Cache keyed by the raw (/media/…) path; the actual fetch goes through mediaUrl().
 const assetCache = new Map<string, HTMLImageElement | HTMLVideoElement>();
@@ -55,15 +55,13 @@ function loadVideo(src: string): Promise<HTMLVideoElement> {
 
 // Preloads posters + photos (images) and video metadata, derived from the content.
 export async function preloadAssets(
-  projects: Project[],
+  videoProjects: VideoProject[],
+  photoProjects: PhotoProject[],
   onProgress: (loaded: number, total: number) => void,
 ): Promise<void> {
-  const videoProjects = projects.filter((p): p is VideoProject => p.type === "video");
-  const photoProjects = projects.filter((p): p is PhotoProject => p.type === "photo");
-
   const images = [
     ...videoProjects.map((p) => p.placeholder),
-    ...photoProjects.map((p) => p.source),
+    ...photoProjects.flatMap((p) => p.photos.map((ph) => ph.source)),
   ].filter(Boolean);
   const videos = videoProjects.map((p) => p.source).filter(Boolean);
 

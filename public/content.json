@@ -424,476 +424,273 @@
           "content": "Walter Murch"
         }
       ]
-    },
+    }
+  ],
+  "photoProjects": [
     {
-      "id": "aigle-photo-1",
-      "type": "photo",
-      "title": "Aigle Photo 1",
-      "source": "/media/images/aigle_photo_1.webp",
-      "aspectRatio": 0.75,
+      "id": "aigle",
+      "name": "Aigle",
+      "description": "",
       "categories": [
         "lifestyle",
         "sport"
+      ],
+      "photos": [
+        {
+          "id": "aigle-photo-1",
+          "source": "/media/images/aigle_photo_1.webp",
+          "aspectRatio": 0.75
+        },
+        {
+          "id": "aigle-photo-2",
+          "source": "/media/images/aigle_photo_2.webp",
+          "aspectRatio": 0.6666666666666666
+        },
+        {
+          "id": "aigle-photo-3",
+          "source": "/media/images/aigle_photo_3.webp",
+          "aspectRatio": 1
+        },
+        {
+          "id": "aigle-photo-4",
+          "source": "/media/images/aigle_photo_4.webp",
+          "aspectRatio": 0.8
+        },
+        {
+          "id": "aigle-photo-5",
+          "source": "/media/images/aigle_photo_5.webp",
+          "aspectRatio": 1
+        },
+        {
+          "id": "aigle-photo-6",
+          "source": "/media/images/aigle_photo_6.webp",
+          "aspectRatio": 0.6666666666666666
+        },
+        {
+          "id": "aigle-photo-7",
+          "source": "/media/images/aigle_photo_7.webp",
+          "aspectRatio": 0.75
+        },
+        {
+          "id": "aigle-photo-8",
+          "source": "/media/images/aigle_photo_8.webp",
+          "aspectRatio": 1
+        },
+        {
+          "id": "aigle-photo-9",
+          "source": "/media/images/aigle_photo_9.webp",
+          "aspectRatio": 0.6666666666666666
+        },
+        {
+          "id": "aigle-photo-10",
+          "source": "/media/images/aigle_photo_10.webp",
+          "aspectRatio": 1
+        },
+        {
+          "id": "aigle-photo-11",
+          "source": "/media/images/aigle_photo_11.webp",
+          "aspectRatio": 0.6666666666666666
+        },
+        {
+          "id": "aigle-photo-12",
+          "source": "/media/images/aigle_photo_12.webp",
+          "aspectRatio": 0.8
+        },
+        {
+          "id": "aigle-photo-13",
+          "source": "/media/images/aigle_photo_13.webp",
+          "aspectRatio": 0.6666666666666666
+        },
+        {
+          "id": "aigle-photo-14",
+          "source": "/media/images/aigle_photo_14.webp",
+          "aspectRatio": 0.75
+        },
+        {
+          "id": "aigle-photo-15",
+          "source": "/media/images/aigle_photo_15.webp",
+          "aspectRatio": 0.8
+        },
+        {
+          "id": "aigle-photo-16",
+          "source": "/media/images/aigle_photo_16.webp",
+          "aspectRatio": 1
+        },
+        {
+          "id": "aigle-photo-17",
+          "source": "/media/images/aigle_photo_17.webp",
+          "aspectRatio": 0.6666666666666666
+        },
+        {
+          "id": "aigle-photo-18",
+          "source": "/media/images/aigle_photo_18.webp",
+          "aspectRatio": 0.75
+        },
+        {
+          "id": "aigle-photo-19",
+          "source": "/media/images/aigle_photo_19.webp",
+          "aspectRatio": 0.8
+        },
+        {
+          "id": "aigle-photo-20",
+          "source": "/media/images/aigle_photo_20.webp",
+          "aspectRatio": 0.75
+        },
+        {
+          "id": "aigle-photo-21",
+          "source": "/media/images/aigle_photo_21.webp",
+          "aspectRatio": 1
+        }
       ]
     },
     {
-      "id": "aigle-photo-2",
-      "type": "photo",
-      "title": "Aigle Photo 2",
-      "source": "/media/images/aigle_photo_2.webp",
-      "aspectRatio": 0.6666666666666666,
-      "categories": [
-        "lifestyle",
-        "sport"
-      ]
-    },
-    {
-      "id": "aigle-photo-3",
-      "type": "photo",
-      "title": "Aigle Photo 3",
-      "source": "/media/images/aigle_photo_3.webp",
-      "aspectRatio": 1,
-      "categories": [
-        "lifestyle",
-        "sport"
-      ]
-    },
-    {
-      "id": "aigle-photo-4",
-      "type": "photo",
-      "title": "Aigle Photo 4",
-      "source": "/media/images/aigle_photo_4.webp",
-      "aspectRatio": 0.8,
-      "categories": [
-        "lifestyle",
-        "sport"
-      ]
-    },
-    {
-      "id": "aigle-photo-5",
-      "type": "photo",
-      "title": "Aigle Photo 5",
-      "source": "/media/images/aigle_photo_5.webp",
-      "aspectRatio": 1,
-      "categories": [
-        "lifestyle",
-        "sport"
-      ]
-    },
-    {
-      "id": "aigle-photo-6",
-      "type": "photo",
-      "title": "Aigle Photo 6",
-      "source": "/media/images/aigle_photo_6.webp",
-      "aspectRatio": 0.6666666666666666,
-      "categories": [
-        "lifestyle",
-        "sport"
-      ]
-    },
-    {
-      "id": "aigle-photo-7",
-      "type": "photo",
-      "title": "Aigle Photo 7",
-      "source": "/media/images/aigle_photo_7.webp",
-      "aspectRatio": 0.75,
-      "categories": [
-        "lifestyle",
-        "sport"
-      ]
-    },
-    {
-      "id": "aigle-photo-8",
-      "type": "photo",
-      "title": "Aigle Photo 8",
-      "source": "/media/images/aigle_photo_8.webp",
-      "aspectRatio": 1,
-      "categories": [
-        "lifestyle",
-        "sport"
-      ]
-    },
-    {
-      "id": "aigle-photo-9",
-      "type": "photo",
-      "title": "Aigle Photo 9",
-      "source": "/media/images/aigle_photo_9.webp",
-      "aspectRatio": 0.6666666666666666,
-      "categories": [
-        "lifestyle",
-        "sport"
-      ]
-    },
-    {
-      "id": "aigle-photo-10",
-      "type": "photo",
-      "title": "Aigle Photo 10",
-      "source": "/media/images/aigle_photo_10.webp",
-      "aspectRatio": 1,
-      "categories": [
-        "lifestyle",
-        "sport"
-      ]
-    },
-    {
-      "id": "aigle-photo-11",
-      "type": "photo",
-      "title": "Aigle Photo 11",
-      "source": "/media/images/aigle_photo_11.webp",
-      "aspectRatio": 0.6666666666666666,
-      "categories": [
-        "lifestyle",
-        "sport"
-      ]
-    },
-    {
-      "id": "aigle-photo-12",
-      "type": "photo",
-      "title": "Aigle Photo 12",
-      "source": "/media/images/aigle_photo_12.webp",
-      "aspectRatio": 0.8,
-      "categories": [
-        "lifestyle",
-        "sport"
-      ]
-    },
-    {
-      "id": "aigle-photo-13",
-      "type": "photo",
-      "title": "Aigle Photo 13",
-      "source": "/media/images/aigle_photo_13.webp",
-      "aspectRatio": 0.6666666666666666,
-      "categories": [
-        "lifestyle",
-        "sport"
-      ]
-    },
-    {
-      "id": "aigle-photo-14",
-      "type": "photo",
-      "title": "Aigle Photo 14",
-      "source": "/media/images/aigle_photo_14.webp",
-      "aspectRatio": 0.75,
-      "categories": [
-        "lifestyle",
-        "sport"
-      ]
-    },
-    {
-      "id": "aigle-photo-15",
-      "type": "photo",
-      "title": "Aigle Photo 15",
-      "source": "/media/images/aigle_photo_15.webp",
-      "aspectRatio": 0.8,
-      "categories": [
-        "lifestyle",
-        "sport"
-      ]
-    },
-    {
-      "id": "aigle-photo-16",
-      "type": "photo",
-      "title": "Aigle Photo 16",
-      "source": "/media/images/aigle_photo_16.webp",
-      "aspectRatio": 1,
-      "categories": [
-        "lifestyle",
-        "sport"
-      ]
-    },
-    {
-      "id": "aigle-photo-17",
-      "type": "photo",
-      "title": "Aigle Photo 17",
-      "source": "/media/images/aigle_photo_17.webp",
-      "aspectRatio": 0.6666666666666666,
-      "categories": [
-        "lifestyle",
-        "sport"
-      ]
-    },
-    {
-      "id": "aigle-photo-18",
-      "type": "photo",
-      "title": "Aigle Photo 18",
-      "source": "/media/images/aigle_photo_18.webp",
-      "aspectRatio": 0.75,
-      "categories": [
-        "lifestyle",
-        "sport"
-      ]
-    },
-    {
-      "id": "aigle-photo-19",
-      "type": "photo",
-      "title": "Aigle Photo 19",
-      "source": "/media/images/aigle_photo_19.webp",
-      "aspectRatio": 0.8,
-      "categories": [
-        "lifestyle",
-        "sport"
-      ]
-    },
-    {
-      "id": "aigle-photo-20",
-      "type": "photo",
-      "title": "Aigle Photo 20",
-      "source": "/media/images/aigle_photo_20.webp",
-      "aspectRatio": 0.75,
-      "categories": [
-        "lifestyle",
-        "sport"
-      ]
-    },
-    {
-      "id": "aigle-photo-21",
-      "type": "photo",
-      "title": "Aigle Photo 21",
-      "source": "/media/images/aigle_photo_21.webp",
-      "aspectRatio": 1,
-      "categories": [
-        "lifestyle",
-        "sport"
-      ]
-    },
-    {
-      "id": "hoka-photo-1",
-      "type": "photo",
-      "title": "Hoka Photo 1",
-      "source": "/media/images/hoka_photo_1.webp",
-      "aspectRatio": 0.8,
+      "id": "hoka",
+      "name": "Hoka",
+      "description": "",
       "categories": [
         "sport"
+      ],
+      "photos": [
+        {
+          "id": "hoka-photo-1",
+          "source": "/media/images/hoka_photo_1.webp",
+          "aspectRatio": 0.8
+        },
+        {
+          "id": "hoka-photo-2",
+          "source": "/media/images/hoka_photo_2.webp",
+          "aspectRatio": 0.6666666666666666
+        },
+        {
+          "id": "hoka-photo-3",
+          "source": "/media/images/hoka_photo_3.webp",
+          "aspectRatio": 1
+        },
+        {
+          "id": "hoka-photo-4",
+          "source": "/media/images/hoka_photo_4.webp",
+          "aspectRatio": 0.75
+        }
       ]
     },
     {
-      "id": "hoka-photo-2",
-      "type": "photo",
-      "title": "Hoka Photo 2",
-      "source": "/media/images/hoka_photo_2.webp",
-      "aspectRatio": 0.6666666666666666,
+      "id": "ineos",
+      "name": "Ineos",
+      "description": "",
       "categories": [
         "sport"
+      ],
+      "photos": [
+        {
+          "id": "ineos-photo-1",
+          "source": "/media/images/ineos_photo_1.webp",
+          "aspectRatio": 0.6666666666666666
+        },
+        {
+          "id": "ineos-photo-2",
+          "source": "/media/images/ineos_photo_2.webp",
+          "aspectRatio": 0.8
+        },
+        {
+          "id": "ineos-photo-4",
+          "source": "/media/images/ineos_photo_4.webp",
+          "aspectRatio": 0.8
+        },
+        {
+          "id": "ineos-photo-5",
+          "source": "/media/images/ineos_photo_5.webp",
+          "aspectRatio": 1
+        },
+        {
+          "id": "ineos-photo-6",
+          "source": "/media/images/ineos_photo_6.webp",
+          "aspectRatio": 0.75
+        },
+        {
+          "id": "ineos-photo-7",
+          "source": "/media/images/ineos_photo_7.webp",
+          "aspectRatio": 0.6666666666666666
+        },
+        {
+          "id": "ineos-photo-8",
+          "source": "/media/images/ineos_photo_8.webp",
+          "aspectRatio": 0.75
+        },
+        {
+          "id": "ineos-photo-9",
+          "source": "/media/images/ineos_photo_9.webp",
+          "aspectRatio": 0.6666666666666666
+        },
+        {
+          "id": "ineos-photo-10",
+          "source": "/media/images/ineos_photo_10.webp",
+          "aspectRatio": 0.8
+        },
+        {
+          "id": "ineos-photo-11",
+          "source": "/media/images/ineos_photo_11.webp",
+          "aspectRatio": 0.6666666666666666
+        },
+        {
+          "id": "ineos-photo-12",
+          "source": "/media/images/ineos_photo_12.webp",
+          "aspectRatio": 1
+        }
       ]
     },
     {
-      "id": "hoka-photo-3",
-      "type": "photo",
-      "title": "Hoka Photo 3",
-      "source": "/media/images/hoka_photo_3.webp",
-      "aspectRatio": 1,
-      "categories": [
-        "sport"
-      ]
-    },
-    {
-      "id": "hoka-photo-4",
-      "type": "photo",
-      "title": "Hoka Photo 4",
-      "source": "/media/images/hoka_photo_4.webp",
-      "aspectRatio": 0.75,
-      "categories": [
-        "sport"
-      ]
-    },
-    {
-      "id": "ineos-photo-1",
-      "type": "photo",
-      "title": "Ineos Photo 1",
-      "source": "/media/images/ineos_photo_1.webp",
-      "aspectRatio": 0.6666666666666666,
-      "categories": [
-        "sport"
-      ]
-    },
-    {
-      "id": "ineos-photo-2",
-      "type": "photo",
-      "title": "Ineos Photo 2",
-      "source": "/media/images/ineos_photo_2.webp",
-      "aspectRatio": 0.8,
-      "categories": [
-        "sport"
-      ]
-    },
-    {
-      "id": "ineos-photo-4",
-      "type": "photo",
-      "title": "Ineos Photo 4",
-      "source": "/media/images/ineos_photo_4.webp",
-      "aspectRatio": 0.8,
-      "categories": [
-        "sport"
-      ]
-    },
-    {
-      "id": "ineos-photo-5",
-      "type": "photo",
-      "title": "Ineos Photo 5",
-      "source": "/media/images/ineos_photo_5.webp",
-      "aspectRatio": 1,
-      "categories": [
-        "sport"
-      ]
-    },
-    {
-      "id": "ineos-photo-6",
-      "type": "photo",
-      "title": "Ineos Photo 6",
-      "source": "/media/images/ineos_photo_6.webp",
-      "aspectRatio": 0.75,
-      "categories": [
-        "sport"
-      ]
-    },
-    {
-      "id": "ineos-photo-7",
-      "type": "photo",
-      "title": "Ineos Photo 7",
-      "source": "/media/images/ineos_photo_7.webp",
-      "aspectRatio": 0.6666666666666666,
-      "categories": [
-        "sport"
-      ]
-    },
-    {
-      "id": "ineos-photo-8",
-      "type": "photo",
-      "title": "Ineos Photo 8",
-      "source": "/media/images/ineos_photo_8.webp",
-      "aspectRatio": 0.75,
-      "categories": [
-        "sport"
-      ]
-    },
-    {
-      "id": "ineos-photo-9",
-      "type": "photo",
-      "title": "Ineos Photo 9",
-      "source": "/media/images/ineos_photo_9.webp",
-      "aspectRatio": 0.6666666666666666,
-      "categories": [
-        "sport"
-      ]
-    },
-    {
-      "id": "ineos-photo-10",
-      "type": "photo",
-      "title": "Ineos Photo 10",
-      "source": "/media/images/ineos_photo_10.webp",
-      "aspectRatio": 0.8,
-      "categories": [
-        "sport"
-      ]
-    },
-    {
-      "id": "ineos-photo-11",
-      "type": "photo",
-      "title": "Ineos Photo 11",
-      "source": "/media/images/ineos_photo_11.webp",
-      "aspectRatio": 0.6666666666666666,
-      "categories": [
-        "sport"
-      ]
-    },
-    {
-      "id": "ineos-photo-12",
-      "type": "photo",
-      "title": "Ineos Photo 12",
-      "source": "/media/images/ineos_photo_12.webp",
-      "aspectRatio": 1,
-      "categories": [
-        "sport"
-      ]
-    },
-    {
-      "id": "mongolie-photo-1",
-      "type": "photo",
-      "title": "Mongolie Photo 1",
-      "source": "/media/images/mongolie_photo_1.webp",
-      "aspectRatio": 0.75,
+      "id": "mongolie",
+      "name": "Mongolie",
+      "description": "",
       "categories": [
         "documentary"
-      ]
-    },
-    {
-      "id": "mongolie-photo-2",
-      "type": "photo",
-      "title": "Mongolie Photo 2",
-      "source": "/media/images/mongolie_photo_2.webp",
-      "aspectRatio": 0.6666666666666666,
-      "categories": [
-        "documentary"
-      ]
-    },
-    {
-      "id": "mongolie-photo-3",
-      "type": "photo",
-      "title": "Mongolie Photo 3",
-      "source": "/media/images/mongolie_photo_3.webp",
-      "aspectRatio": 1,
-      "categories": [
-        "documentary"
-      ]
-    },
-    {
-      "id": "mongolie-photo-4",
-      "type": "photo",
-      "title": "Mongolie Photo 4",
-      "source": "/media/images/mongolie_photo_4.webp",
-      "aspectRatio": 0.75,
-      "categories": [
-        "documentary"
-      ]
-    },
-    {
-      "id": "mongolie-photo-5",
-      "type": "photo",
-      "title": "Mongolie Photo 5",
-      "source": "/media/images/mongolie_photo_5.webp",
-      "aspectRatio": 0.8,
-      "categories": [
-        "documentary"
-      ]
-    },
-    {
-      "id": "mongolie-photo-6",
-      "type": "photo",
-      "title": "Mongolie Photo 6",
-      "source": "/media/images/mongolie_photo_6.webp",
-      "aspectRatio": 1,
-      "categories": [
-        "documentary"
-      ]
-    },
-    {
-      "id": "mongolie-photo-7",
-      "type": "photo",
-      "title": "Mongolie Photo 7",
-      "source": "/media/images/mongolie_photo_7.webp",
-      "aspectRatio": 0.6666666666666666,
-      "categories": [
-        "documentary"
-      ]
-    },
-    {
-      "id": "mongolie-photo-8",
-      "type": "photo",
-      "title": "Mongolie Photo 8",
-      "source": "/media/images/mongolie_photo_8.webp",
-      "aspectRatio": 0.75,
-      "categories": [
-        "documentary"
-      ]
-    },
-    {
-      "id": "mongolie-photo-9",
-      "type": "photo",
-      "title": "Mongolie Photo 9",
-      "source": "/media/images/mongolie_photo_9.webp",
-      "aspectRatio": 0.6666666666666666,
-      "categories": [
-        "documentary"
+      ],
+      "photos": [
+        {
+          "id": "mongolie-photo-1",
+          "source": "/media/images/mongolie_photo_1.webp",
+          "aspectRatio": 0.75
+        },
+        {
+          "id": "mongolie-photo-2",
+          "source": "/media/images/mongolie_photo_2.webp",
+          "aspectRatio": 0.6666666666666666
+        },
+        {
+          "id": "mongolie-photo-3",
+          "source": "/media/images/mongolie_photo_3.webp",
+          "aspectRatio": 1
+        },
+        {
+          "id": "mongolie-photo-4",
+          "source": "/media/images/mongolie_photo_4.webp",
+          "aspectRatio": 0.75
+        },
+        {
+          "id": "mongolie-photo-5",
+          "source": "/media/images/mongolie_photo_5.webp",
+          "aspectRatio": 0.8
+        },
+        {
+          "id": "mongolie-photo-6",
+          "source": "/media/images/mongolie_photo_6.webp",
+          "aspectRatio": 1
+        },
+        {
+          "id": "mongolie-photo-7",
+          "source": "/media/images/mongolie_photo_7.webp",
+          "aspectRatio": 0.6666666666666666
+        },
+        {
+          "id": "mongolie-photo-8",
+          "source": "/media/images/mongolie_photo_8.webp",
+          "aspectRatio": 0.75
+        },
+        {
+          "id": "mongolie-photo-9",
+          "source": "/media/images/mongolie_photo_9.webp",
+          "aspectRatio": 0.6666666666666666
+        }
       ]
     }
   ]

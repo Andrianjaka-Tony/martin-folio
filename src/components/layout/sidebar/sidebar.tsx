@@ -36,7 +36,7 @@ export function Sidebar() {
       >
         <SmoothZone
           id="sidebar-content"
-          className="py-3 px-3 md:py-3.5 md:px-5 pb-30 md:pb-25 h-full w-full overflow-y-scroll"
+          className="py-3 px-3 md:py-3.5 md:px-5 pb-30 md:pb-30 h-full w-full overflow-y-scroll"
         >
           {view === "projects" && (
             <>

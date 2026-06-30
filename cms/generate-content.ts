@@ -1,12 +1,13 @@
 // Generates content.json from the CMS database — the public site reads this at runtime.
-// The shape is exactly { projects: Project[] } matching src/types/project.type.ts.
+// Shape = { projects: VideoProject[], photoProjects: PhotoProject[] }, matching
+// src/types/project.type.ts (Content).
 //   npm run cms:generate
 import Database from "better-sqlite3";
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
-import type { Project } from "@/types/project.type";
+import type { VideoProject, PhotoProject, Photo, ProjectCategory } from "@/types/project.type";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const DB_PATH = process.env.CMS_DB ?? join(here, "content.db");
@@ -14,49 +15,49 @@ const OUT = process.env.CONTENT_OUT ?? join(here, "..", "public", "content.json"
 
 const db = new Database(DB_PATH, { readonly: true });
 
-type ProjectRow = {
-  id: string;
-  type: "video" | "photo";
-  title: string;
-  source: string;
-  placeholder: string | null;
-  aspect_ratio: number | null;
-};
-
-const rows = db.prepare("SELECT * FROM projects ORDER BY position ASC").all() as ProjectRow[];
-const categoriesOf = db.prepare(
-  "SELECT category FROM project_categories WHERE project_id = ? ORDER BY category",
-);
+// ── Videos ───────────────────────────────────────────────────────────────────
+type VideoRow = { id: string; title: string; source: string; placeholder: string | null };
+const videoRows = db
+  .prepare("SELECT id, title, source, placeholder FROM projects WHERE type = 'video' ORDER BY position ASC")
+  .all() as VideoRow[];
+const catsOf = db.prepare("SELECT category FROM project_categories WHERE project_id = ? ORDER BY category");
 const detailsOf = db.prepare(
   "SELECT title, content FROM project_details WHERE project_id = ? ORDER BY position ASC",
 );
 
-const projects: Project[] = rows.map((row) => {
-  const categories = (categoriesOf.all(row.id) as { category: string }[]).map(
-    (c) => c.category,
-  ) as Project["categories"];
+const projects: VideoProject[] = videoRows.map((row) => ({
+  id: row.id,
+  type: "video",
+  title: row.title,
+  source: row.source,
+  placeholder: row.placeholder ?? "",
+  categories: (catsOf.all(row.id) as { category: ProjectCategory }[]).map((c) => c.category),
+  details: detailsOf.all(row.id) as { title: string; content: string }[],
+}));
 
-  if (row.type === "video") {
-    return {
-      id: row.id,
-      type: "video",
-      title: row.title,
-      source: row.source,
-      placeholder: row.placeholder ?? "",
-      categories,
-      details: detailsOf.all(row.id) as { title: string; content: string }[],
-    };
-  }
-  return {
-    id: row.id,
-    type: "photo",
-    title: row.title,
-    source: row.source,
-    aspectRatio: row.aspect_ratio ?? 1,
-    categories,
-  };
-});
+// ── Photo projects ───────────────────────────────────────────────────────────
+type PhotoProjectRow = { id: string; name: string; description: string };
+type PhotoRow = { id: string; source: string; aspect_ratio: number };
+const ppRows = db
+  .prepare("SELECT id, name, description FROM photo_projects WHERE enabled = 1 ORDER BY position ASC")
+  .all() as PhotoProjectRow[];
+const ppCatsOf = db.prepare(
+  "SELECT category FROM photo_project_categories WHERE photo_project_id = ? ORDER BY category",
+);
+const photosOf = db.prepare(
+  "SELECT id, source, aspect_ratio FROM photos WHERE photo_project_id = ? AND enabled = 1 ORDER BY position ASC",
+);
 
-writeFileSync(OUT, JSON.stringify({ projects }, null, 2));
-console.log(`Wrote ${projects.length} projects → ${OUT}`);
+const photoProjects: PhotoProject[] = ppRows.map((row) => ({
+  id: row.id,
+  name: row.name,
+  description: row.description ?? "",
+  categories: (ppCatsOf.all(row.id) as { category: ProjectCategory }[]).map((c) => c.category),
+  photos: (photosOf.all(row.id) as PhotoRow[]).map(
+    (p): Photo => ({ id: p.id, source: p.source, aspectRatio: p.aspect_ratio }),
+  ),
+}));
+
+writeFileSync(OUT, JSON.stringify({ projects, photoProjects }, null, 2));
+console.log(`Wrote ${projects.length} videos + ${photoProjects.length} photo projects → ${OUT}`);
 db.close();

@@ -1,6 +1,27 @@
-import { Project } from "@/types/project.type";
+import { ProjectCategory, Detail } from "@/types/project.type";
 
-export const PROJECTS: Project[] = [
+// Bootstrap data for the CMS seed only (the DB is the source of truth at runtime).
+// Photos are kept flat here and grouped by filename prefix at seed time.
+type SeedVideo = {
+  id: string;
+  type: "video";
+  title: string;
+  source: string;
+  placeholder: string;
+  categories: ProjectCategory[];
+  details: Detail[];
+};
+type SeedPhoto = {
+  id: string;
+  type: "photo";
+  title: string;
+  source: string;
+  aspectRatio: number;
+  categories: ProjectCategory[];
+};
+export type SeedProject = SeedVideo | SeedPhoto;
+
+export const PROJECTS: SeedProject[] = [
   {
     id: "bolzy",
     type: "video",
