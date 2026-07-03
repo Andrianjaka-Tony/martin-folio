@@ -24,14 +24,16 @@ export function SidebarGrid({ category }: Props) {
       : videos.filter((project) => project.categories.includes(category));
   }, [allProjects, category]);
 
-  const isFirstRender = useRef(true);
+  const prevCategory = useRef(category);
 
   useGSAP(
     () => {
-      if (isFirstRender.current) {
-        isFirstRender.current = false;
-        return;
-      }
+      // Only animate on a real category change — never on mount. Comparing the
+      // value (rather than a first-render flag) is StrictMode-safe: the dev
+      // double-invoke on mount keeps prev === category, so the cards aren't
+      // revealed while the sidebar is closed (which killed the open reveal).
+      if (prevCategory.current === category) return;
+      prevCategory.current = category;
       gsap.to(".project-card", {
         opacity: 1,
         duration: 0.5,
