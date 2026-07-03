@@ -4,12 +4,13 @@ import ReactLenis, { useLenis } from "lenis/react";
 
 import { Photo, PhotoProject } from "@/types/project.type";
 
-import { Fragment, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { CustomEase } from "gsap/CustomEase";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { usePhotoProjects } from "@/providers/loading.provider";
+import { usePhotoNav } from "@/providers/photo-nav.provider";
 import { mediaUrl } from "@/lib/media";
 
 gsap.registerPlugin(CustomEase);
@@ -26,6 +27,37 @@ function cardProgress(card: HTMLDivElement, viewportWidth: number): number | nul
   if (rect.right < -rect.width || rect.left > viewportWidth + rect.width) return null;
   const progress = 1 - (rect.left + rect.width) / (viewportWidth + rect.width);
   return Math.max(0, Math.min(1, progress));
+}
+
+// The active project = the last one whose first photo's center has reached (or
+// passed to the left of) the viewport center. Projects are in scroll order.
+function activeProjectId(
+  projects: PhotoProject[],
+  cardRefs: React.RefObject<Map<string, HTMLDivElement>>,
+): string | null {
+  const centerX = window.innerWidth / 2;
+  let active: string | null = projects[0]?.id ?? null;
+  for (const project of projects) {
+    const first = project.photos[0];
+    const card = first && cardRefs.current.get(first.id);
+    if (!card) continue;
+    const rect = card.getBoundingClientRect();
+    if (rect.left + rect.width / 2 <= centerX + 1) active = project.id;
+    else break;
+  }
+  return active;
+}
+
+// Horizontal distance to scroll so a project's first photo lands at the center.
+function firstPhotoDelta(
+  project: PhotoProject | undefined,
+  cardRefs: React.RefObject<Map<string, HTMLDivElement>>,
+): number | null {
+  const first = project?.photos[0];
+  const card = first && cardRefs.current.get(first.id);
+  if (!card) return null;
+  const rect = card.getBoundingClientRect();
+  return rect.left + rect.width / 2 - window.innerWidth / 2;
 }
 
 export function PhotographyOptim() {
@@ -55,6 +87,16 @@ function PhotographyMobile() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const projects = usePhotoProjects();
   const { cardRefs, imgRefs, apply } = useParallax();
+  const { setCurrentProjectId, scrollToRef } = usePhotoNav();
+  const lastActive = useRef<string | null>(null);
+
+  const updateActive = useCallback(() => {
+    const active = activeProjectId(projects, cardRefs);
+    if (active && active !== lastActive.current) {
+      lastActive.current = active;
+      setCurrentProjectId(active);
+    }
+  }, [projects, cardRefs, setCurrentProjectId]);
 
   useGSAP(
     () => {
@@ -74,30 +116,83 @@ function PhotographyMobile() {
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
-    const onScroll = () => apply(window.innerWidth);
+    const onScroll = () => {
+      apply(window.innerWidth);
+      updateActive();
+    };
     onScroll();
     el.addEventListener("scroll", onScroll, { passive: true });
     return () => el.removeEventListener("scroll", onScroll);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projects]);
 
+  // Mobile: a vertical swipe (scroll Y) also drives the horizontal gallery —
+  // the vertical delta is mapped to scrollLeft. Horizontal swipes stay native.
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    let lastX = 0;
+    let lastY = 0;
+    const onTouchStart = (e: TouchEvent) => {
+      lastX = e.touches[0].clientX;
+      lastY = e.touches[0].clientY;
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      const x = e.touches[0].clientX;
+      const y = e.touches[0].clientY;
+      const dx = lastX - x;
+      const dy = lastY - y;
+      lastX = x;
+      lastY = y;
+      // Vertical-dominant → convert to horizontal scroll (and block page bounce).
+      if (Math.abs(dy) > Math.abs(dx)) {
+        el.scrollLeft += dy;
+        e.preventDefault();
+      }
+    };
+    el.addEventListener("touchstart", onTouchStart, { passive: true });
+    el.addEventListener("touchmove", onTouchMove, { passive: false });
+    return () => {
+      el.removeEventListener("touchstart", onTouchStart);
+      el.removeEventListener("touchmove", onTouchMove);
+    };
+  }, []);
+
+  // Register scroll-to-project (called by the bottom-nav indicator) + init.
+  useEffect(() => {
+    scrollToRef.current = (id) => {
+      const delta = firstPhotoDelta(
+        projects.find((p) => p.id === id),
+        cardRefs,
+      );
+      const el = scrollRef.current;
+      if (delta === null || !el) return;
+      el.scrollTo({ left: el.scrollLeft + delta, behavior: "smooth" });
+    };
+    if (projects[0]) {
+      lastActive.current = projects[0].id;
+      setCurrentProjectId(projects[0].id);
+    }
+    return () => {
+      scrollToRef.current = () => {};
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [projects]);
+
   return (
     <div ref={scrollRef} className="h-dvh w-screen overflow-x-auto overflow-y-hidden">
       <main className="h-dvh w-max px-[20vw] pb-52 flex gap-4 items-center">
-        {projects.map((project) => (
-          <Fragment key={project.id}>
-            <ProjectIntro project={project} className="w-[55vw]" />
-            {project.photos.map((photo) => (
-              <ProjectImage
-                key={photo.id}
-                photo={photo}
-                cardClassName="w-[60vw] max-h-full"
-                cardRefs={cardRefs}
-                imgRefs={imgRefs}
-              />
-            ))}
-          </Fragment>
-        ))}
+        {projects
+          .flatMap((p) => p.photos)
+          .map((photo) => (
+            <ProjectImage
+              key={photo.id}
+              photo={photo}
+              cardClassName="w-[60vw] max-h-full"
+              cardRefs={cardRefs}
+              imgRefs={imgRefs}
+            />
+          ))}
       </main>
     </div>
   );
@@ -107,6 +202,17 @@ function PhotographyDesktop() {
   const mainRef = useRef<HTMLElement>(null);
   const projects = usePhotoProjects();
   const { cardRefs, imgRefs, apply } = useParallax();
+  const { setCurrentProjectId, scrollToRef } = usePhotoNav();
+  const lenisRef = useRef<ReturnType<typeof useLenis>>(null);
+  const lastActive = useRef<string | null>(null);
+
+  const updateActive = useCallback(() => {
+    const active = activeProjectId(projects, cardRefs);
+    if (active && active !== lastActive.current) {
+      lastActive.current = active;
+      setCurrentProjectId(active);
+    }
+  }, [projects, cardRefs, setCurrentProjectId]);
 
   useGSAP(
     () => {
@@ -123,33 +229,43 @@ function PhotographyDesktop() {
     { scope: mainRef },
   );
 
-  useLenis(() => apply(window.innerWidth));
+  const lenis = useLenis(() => {
+    apply(window.innerWidth);
+    updateActive();
+  });
+  lenisRef.current = lenis;
+
+  // Register scroll-to-project (called by the bottom-nav indicator) + init.
+  useEffect(() => {
+    scrollToRef.current = (id) => {
+      const delta = firstPhotoDelta(
+        projects.find((p) => p.id === id),
+        cardRefs,
+      );
+      const l = lenisRef.current;
+      if (delta === null || !l) return;
+      l.scrollTo(l.scroll + delta, { duration: 1.2 });
+    };
+    if (projects[0]) {
+      lastActive.current = projects[0].id;
+      setCurrentProjectId(projects[0].id);
+    }
+    return () => {
+      scrollToRef.current = () => {};
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [projects]);
 
   return (
     <ReactLenis root options={{ duration: 2, orientation: "horizontal" }}>
       <main ref={mainRef} className="h-screen w-max px-[calc(50vw-12rem)] flex gap-4 items-center">
-        {projects.map((project) => (
-          <Fragment key={project.id}>
-            <ProjectIntro project={project} className="w-72" />
-            {project.photos.map((photo) => (
-              <ProjectImage key={photo.id} photo={photo} cardRefs={cardRefs} imgRefs={imgRefs} />
-            ))}
-          </Fragment>
-        ))}
+        {projects
+          .flatMap((p) => p.photos)
+          .map((photo) => (
+            <ProjectImage key={photo.id} photo={photo} cardRefs={cardRefs} imgRefs={imgRefs} />
+          ))}
       </main>
     </ReactLenis>
-  );
-}
-
-// Project header: name + description, shown before the project's photos.
-function ProjectIntro({ project, className = "" }: { project: PhotoProject; className?: string }) {
-  return (
-    <div className={`image-project-card shrink-0 translate-y-[100vh] opacity-0 blur-2xl ${className}`}>
-      <h2 className="text-2xl font-medium uppercase tracking-tight leading-none">{project.name}</h2>
-      {project.description && (
-        <p className="mt-3 max-w-xs text-sm leading-snug text-white/60">{project.description}</p>
-      )}
-    </div>
   );
 }
 
