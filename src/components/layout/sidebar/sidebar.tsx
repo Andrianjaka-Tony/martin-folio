@@ -17,6 +17,8 @@ export function Sidebar() {
   const { isOpened, view, setView } = useSidebar();
   const [currentCategory, setCurrentCategory] = useState<SidebarCategory>("all");
 
+  const resetCategory = () => setCurrentCategory("all");
+
   const changeCategory = (category: SidebarCategory) => {
     gsap.to("#sidebar-grid .project-card", {
       opacity: 0,
@@ -43,12 +45,12 @@ export function Sidebar() {
               <SidebarLinks
                 category={currentCategory}
                 changeCategory={changeCategory}
-                resetCategory={() => setCurrentCategory("all")}
+                resetCategory={resetCategory}
               />
               <SidebarGrid category={currentCategory} />
             </>
           )}
-          {view === "contact" && <SidebarContact />}
+          {view === "contact" && <SidebarContact resetCategory={resetCategory} />}
         </SmoothZone>
         <SidebarFooter view={view} setView={setView} />
       </div>
