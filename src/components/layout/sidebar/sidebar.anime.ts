@@ -16,11 +16,14 @@ export function animateInSidebar(view: View) {
       ease: "power4.inOut",
       duration: 1,
     });
-    const indicatorRight =
-      document.getElementById("video-indicator")?.getBoundingClientRect().right ?? 0;
+    // Whichever indicator is on screen (video on /, photo on /photography).
+    const indicator =
+      document.getElementById("video-indicator-group") ??
+      document.getElementById("photo-project-indicator");
+    const indicatorRight = indicator?.getBoundingClientRect().right ?? 0;
     const sidebarLeft = window.innerWidth - sidebarWidth;
     const shift = indicatorRight - sidebarLeft + 16;
-    gsap.to("#video-indicator-group", {
+    gsap.to("#video-indicator-group, #photo-project-indicator", {
       x: -Math.max(0, shift),
       ease: "power4.inOut",
       duration: 1,
@@ -74,7 +77,7 @@ export function animateOutSidebar(onComplete?: () => void) {
         gsap.set("#video-list", { clearProps: "width,willChange" });
       },
     });
-    gsap.to("#video-indicator-group", {
+    gsap.to("#video-indicator-group, #photo-project-indicator", {
       x: 0,
       ease: "power3.inOut",
       duration: 0.8,
