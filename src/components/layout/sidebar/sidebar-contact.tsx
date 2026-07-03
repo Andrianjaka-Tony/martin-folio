@@ -10,41 +10,43 @@ import { X } from "lucide-react";
 gsap.registerPlugin(SplitText);
 gsap.registerPlugin(useGSAP);
 
-export function animateContact() {
-  const text = new SplitText(".contact-text", {
-    type: "lines",
-  });
-  gsap.set(text.lines, { opacity: 0 });
-  gsap.to(text.lines, {
-    opacity: 1,
-    ease: "power3.out",
-    duration: 0.8,
-    stagger: 0.02,
-    delay: 0.1,
-    onComplete: () => {
-      text.revert();
-    },
-  });
-}
-
-export function SidebarContact() {
+export function SidebarContact({ resetCategory }: { resetCategory: () => void }) {
   const scope = useRef(null);
-  const { close } = useSidebar();
+  const { close, openedFreshRef } = useSidebar();
 
-  useGSAP(animateContact, { scope });
+  useGSAP(
+    () => {
+      // Fresh open reveals the modal over ~1s; delay the text so its stagger
+      // plays once revealed (otherwise it's masked). Footer switch = near-immediate.
+      const delay = openedFreshRef.current ? 0.6 : 0.15;
+      const text = new SplitText(".contact-text", { type: "lines" });
+      gsap.set(text.lines, { opacity: 0 });
+      gsap.to(text.lines, {
+        opacity: 1,
+        ease: "power3.out",
+        duration: 0.8,
+        stagger: 0.02,
+        delay,
+        onComplete: () => {
+          text.revert();
+        },
+      });
+    },
+    { scope },
+  );
 
   return (
     <div
       ref={scope}
-      className="pb-16 h-full w-full flex flex-col justify-end gap-16 text-lg tracking-tighter leading-tight"
+      className="md:pb-16 h-full w-full flex flex-col justify-start gap-16 text-lg max-md:text-sm tracking-tighter leading-tight"
     >
       <X
-        onClick={() => close()}
+        onClick={() => close(resetCategory)}
         className="ml-auto nav-item h-3.5 w-3.5 cursor-pointer!"
         strokeWidth={1}
         aria-label="Close"
       />
-      <div className="mt-auto font-sans contact-text">
+      <div className="font-sans contact-text">
         Working across creative campaigns, branded content, and documentaries.
         <br />
         <br />
@@ -76,7 +78,9 @@ export function SidebarContact() {
         <div>
           <p className="contact-text">Credit:</p>
           <p className="font-sans contact-text">
-            Webdesign by Corentin Bahon / development by Aarake Studio
+            <a href="https://aarake.studio" target="_blank">
+              Development by Aarake Studio
+            </a>
           </p>
         </div>
       </div>
