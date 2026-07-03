@@ -8,16 +8,27 @@ import { SidebarCategory } from "@/components/layout/sidebar/sidebar.type";
 import { SmoothZone } from "@/components/shared/smooth-zone";
 import { useSidebar } from "@/providers/sidebar.provider";
 import gsap from "gsap";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export type View = "projects" | "contact";
 export function Sidebar() {
   const ref = useRef(null);
 
-  const { isOpened, view, setView } = useSidebar();
+  const { isOpened, view, setView, close } = useSidebar();
   const [currentCategory, setCurrentCategory] = useState<SidebarCategory>("all");
 
   const resetCategory = () => setCurrentCategory("all");
+
+  // Close on Escape while open.
+  useEffect(() => {
+    if (!isOpened) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") close(resetCategory);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpened]);
 
   const changeCategory = (category: SidebarCategory) => {
     gsap.to("#sidebar-grid .project-card", {
@@ -31,6 +42,14 @@ export function Sidebar() {
 
   return (
     <aside ref={ref}>
+      {/* Transparent overlay: click outside the modal to close (sits below it). */}
+      {isOpened && (
+        <div
+          onClick={() => close(resetCategory)}
+          className="fixed inset-0 z-15 bg-transparent"
+          aria-hidden
+        />
+      )}
       <div
         id="all-projects-modal"
         className="bg-white text-black fixed z-20 top-0 right-0 h-screen w-xl max-md:w-screen"
