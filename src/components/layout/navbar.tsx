@@ -6,6 +6,7 @@ import { useEffect, useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { useLoading } from "@/providers/loading.provider";
 import { usePageTransition } from "@/lib/page-transition";
+import { mediaUrl } from "@/lib/media";
 
 const DELAY_AFTER_LOADER = 0.9;
 const DELAY_DEFAULT = 0.2;
@@ -37,7 +38,7 @@ export function Navbar() {
     >
       <div className="w-44 flex flex-col max-md:w-36">
         <img
-          src="/images/logo.svg"
+          src={mediaUrl("/media/images/logo.svg")}
           alt="Martin Rivet"
           width={186}
           height={29}
