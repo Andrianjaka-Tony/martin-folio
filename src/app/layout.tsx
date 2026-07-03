@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { SidebarProvider } from "@/providers/sidebar.provider";
 import { VideoNavProvider } from "@/providers/video-nav.provider";
+import { PhotoNavProvider } from "@/providers/photo-nav.provider";
 import { LoadingProvider, PageGate } from "@/providers/loading.provider";
 import { Navbar } from "@/components/layout/navbar";
 import { BottomNav } from "@/components/layout/bottom-nav";
@@ -24,14 +25,16 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col">
         <LoadingProvider>
           <VideoNavProvider>
-            <SidebarProvider>
-              <Navbar />
-              <BottomNav />
-              <Sidebar />
-              <PageGate>
-                <ContentTransition>{children}</ContentTransition>
-              </PageGate>
-            </SidebarProvider>
+            <PhotoNavProvider>
+              <SidebarProvider>
+                <Navbar />
+                <BottomNav />
+                <Sidebar />
+                <PageGate>
+                  <ContentTransition>{children}</ContentTransition>
+                </PageGate>
+              </SidebarProvider>
+            </PhotoNavProvider>
           </VideoNavProvider>
         </LoadingProvider>
       </body>
