@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import { DelimitedText } from "@/components/shared/delimited-text";
 import { VideoProjectDetails } from "@/components/layout/video-project-details";
+import { PhotoIndicator } from "@/components/layout/photo-indicator";
 import { NavLinks } from "@/components/layout/navbar";
 import { mediaUrl } from "@/lib/media";
 import { useSidebar } from "@/providers/sidebar.provider";
@@ -23,6 +25,8 @@ type AnimParams = {
 };
 
 export function BottomNav() {
+  const pathname = usePathname();
+  const isPhotography = pathname === "/photography";
   const { open } = useSidebar();
   const { isLoading } = useLoading();
   const { video: navVideo } = useVideoNav();
@@ -141,12 +145,15 @@ export function BottomNav() {
     >
       <NavLinks className="hidden max-md:flex justify-center w-full pb-1" />
 
-      <div
-        ref={indicatorWrapperRef}
-        id="video-indicator-group"
-        className="group relative h-full w-fit max-md:w-full max-md:h-20"
-      >
-        {displayedVideo && (
+      {isPhotography ? (
+        <PhotoIndicator />
+      ) : (
+        <div
+          ref={indicatorWrapperRef}
+          id="video-indicator-group"
+          className="group relative h-full w-fit max-md:w-full max-md:h-20"
+        >
+          {displayedVideo && (
           <>
             <VideoProjectDetails details={displayedVideo.details} open={detailsOpen} />
             <div
@@ -187,8 +194,9 @@ export function BottomNav() {
               </div>
             </div>
           </>
-        )}
-      </div>
+          )}
+        </div>
+      )}
 
       <div className="md:contents max-md:flex max-md:gap-1 max-md:w-full">
         <div
