@@ -244,7 +244,7 @@ function PhotographyDesktop() {
       );
       const l = lenisRef.current;
       if (delta === null || !l) return;
-      l.scrollTo(l.scroll + delta, { duration: 1.2 });
+      l.scrollTo(l.scroll + delta, { duration: 2.4 });
     };
     if (projects[0]) {
       lastActive.current = projects[0].id;
