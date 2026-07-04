@@ -178,8 +178,7 @@ export function BottomNav() {
                 )}
               </div>
 
-              {/* py-0.5 px-2 accommodates DelimitedText brackets that extend ~2px top/bottom and ~7px left/right */}
-              <div className="w-48 flex items-center justify-center overflow-hidden relative py-0.5 px-2 max-md:w-auto max-md:flex-1">
+              <div className="w-48 flex items-center justify-center overflow-hidden relative max-md:w-auto max-md:flex-1">
                 <div ref={outgoingTextRef}>
                   <DelimitedText className="cursor-pointer!">{displayedVideo.title}</DelimitedText>
                 </div>
