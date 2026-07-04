@@ -189,7 +189,8 @@ export function VideoPlayer({ video, isActive }: Props) {
 
       {mobileModalOpen && (
         <div className="fixed inset-0 z-40 bg-black flex items-center justify-center">
-          <div className="relative w-[92vw] aspect-video overflow-hidden bg-black">
+          {/* max-w caps the 16/9 box so its height never exceeds 92dvh (landscape phones) */}
+          <div className="relative w-[92vw] max-w-[calc(92dvh*16/9)] aspect-video overflow-hidden bg-black">
             <div ref={modalSlotRef} className="absolute inset-0 w-full h-full" />
             <VideoController
               video={video}
