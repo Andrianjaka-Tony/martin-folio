@@ -9,7 +9,8 @@ import { SidebarLink } from "@/components/layout/sidebar/sidebar-link";
 
 import { SidebarCategory } from "@/components/layout/sidebar/sidebar.type";
 
-import { SIDEBAR_ITEMS } from "@/components/layout/sidebar/sidebar.data";
+import { buildSidebarItems } from "@/components/layout/sidebar/sidebar.data";
+import { useCategories } from "@/providers/loading.provider";
 
 type SidebarItemsProps = {
   category: SidebarCategory;
@@ -22,11 +23,12 @@ export function SidebarLinks({
   resetCategory,
 }: SidebarItemsProps) {
   const { close } = useSidebar();
+  const items = buildSidebarItems(useCategories());
 
   return (
     <div className="w-full flex items-center justify-between gap-3 text-xs uppercase tracking-tight leading-none">
       <div className="flex gap-6 max-md:gap-3">
-        {SIDEBAR_ITEMS.map((item) => (
+        {items.map((item) => (
           <div key={item.category} className="nav-item" style={{ opacity: 0 }}>
             <SidebarLink
               category={item.category}
