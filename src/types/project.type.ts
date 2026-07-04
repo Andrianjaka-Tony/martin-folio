@@ -1,4 +1,5 @@
-export type ProjectCategory = "documentary" | "sport" | "lifestyle" | "auto" | "tech";
+// Categories are dynamic: managed from the backoffice and shipped in content.json.
+export type ProjectCategory = string;
 
 export type Detail = {
   title: string;
@@ -33,6 +34,7 @@ export type PhotoProject = {
 
 // Runtime content.json shape: videos and photo projects are two separate lists.
 export type Content = {
+  categories?: ProjectCategory[];
   projects: VideoProject[];
   photoProjects: PhotoProject[];
 };
