@@ -79,7 +79,7 @@ export function SidebarContact({ resetCategory }: { resetCategory: () => void })
           <p className="contact-text">Credit:</p>
           <p className="font-sans contact-text">
             <a href="https://aarake.studio" target="_blank">
-              Development by Aarake Studio
+              Website by <span className="hover:underline underline-offset-2">Aarake Studio</span>
             </a>
           </p>
         </div>
