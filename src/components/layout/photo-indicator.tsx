@@ -157,7 +157,7 @@ export function PhotoIndicator() {
               )}
             </div>
 
-            <div className="w-48 flex items-center justify-center overflow-hidden relative py-0.5 px-2 max-md:w-auto max-md:flex-1">
+            <div className="w-48 flex items-center justify-center overflow-hidden relative max-md:w-auto max-md:flex-1">
               <div ref={outgoingTextRef}>
                 <DelimitedText className="cursor-pointer!">{displayed.name}</DelimitedText>
               </div>
