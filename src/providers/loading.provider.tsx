@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { preloadAssets } from "@/lib/preload-assets";
-import { VideoProject, PhotoProject } from "@/types/project.type";
+import { VideoProject, PhotoProject, ProjectCategory } from "@/types/project.type";
 import { LoadingScreen } from "@/components/layout/loading-screen/loading-screen";
 import { animateOutLoadingScreen } from "@/components/layout/loading-screen/loading-screen.anime";
 
@@ -14,6 +14,7 @@ type LoadingContextType = {
   progress: number;
   projects: VideoProject[];
   photoProjects: PhotoProject[];
+  categories: ProjectCategory[];
 };
 
 const loadingContextDefaultValue: LoadingContextType = {
@@ -21,6 +22,7 @@ const loadingContextDefaultValue: LoadingContextType = {
   progress: 0,
   projects: [],
   photoProjects: [],
+  categories: [],
 };
 
 export const LoadingContext = createContext<LoadingContextType>(loadingContextDefaultValue);
@@ -32,6 +34,7 @@ export function LoadingProvider({ children }: { children: React.ReactNode }) {
   const [progress, setProgress] = useState(0);
   const [projects, setProjects] = useState<VideoProject[]>([]);
   const [photoProjects, setPhotoProjects] = useState<PhotoProject[]>([]);
+  const [categories, setCategories] = useState<ProjectCategory[]>([]);
 
   useEffect(() => {
     ROUTES.forEach((route) => router.prefetch(route));
@@ -40,18 +43,22 @@ export function LoadingProvider({ children }: { children: React.ReactNode }) {
     (async () => {
       let videos: VideoProject[] = [];
       let photos: PhotoProject[] = [];
+      let cats: ProjectCategory[] = [];
       try {
         const res = await fetch("/content.json", { cache: "no-store" });
         const data = await res.json();
         videos = data.projects ?? [];
         photos = data.photoProjects ?? [];
+        cats = data.categories ?? [];
       } catch {
         videos = [];
         photos = [];
+        cats = [];
       }
       if (cancelled) return;
       setProjects(videos);
       setPhotoProjects(photos);
+      setCategories(cats);
 
       await preloadAssets(videos, photos, (done, total) =>
         setProgress(total ? Math.round((done / total) * 100) : 100),
@@ -68,7 +75,7 @@ export function LoadingProvider({ children }: { children: React.ReactNode }) {
   }, [router]);
 
   return (
-    <LoadingContext.Provider value={{ isLoading, progress, projects, photoProjects }}>
+    <LoadingContext.Provider value={{ isLoading, progress, projects, photoProjects, categories }}>
       {isMounted && <LoadingScreen />}
       {children}
     </LoadingContext.Provider>
@@ -85,6 +92,7 @@ export const useLoading = () => {
 
 export const useProjects = () => useLoading().projects;
 export const usePhotoProjects = () => useLoading().photoProjects;
+export const useCategories = () => useLoading().categories;
 
 export function PageGate({ children }: { children: React.ReactNode }) {
   const { isLoading } = useLoading();
