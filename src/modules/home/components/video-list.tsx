@@ -259,7 +259,12 @@ export function VideoList() {
   }, [navigate]);
 
   return (
-    <main id="video-list" className="relative w-screen h-dvh overflow-hidden">
+    // touch-none: swipes only feed the JS navigation above — without it the
+    // browser attempts a native pan and the page drifts/bounces vertically.
+    <main
+      id="video-list"
+      className="relative w-screen h-dvh overflow-hidden touch-none overscroll-none"
+    >
       {projects.map((project, i) => (
         <div
           key={project.id}
