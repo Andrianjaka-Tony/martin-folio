@@ -100,7 +100,13 @@ function firstPhotoDelta(
 
 export function PhotographyOptim() {
   const isMobile = useIsMobile();
-  return isMobile ? <PhotographyMobile /> : <PhotographyDesktop />;
+  // Tablets: wide enough for the desktop breakpoint but touch-driven — Lenis
+  // (wheel-based) never fires there, leaving native scroll on the whole page
+  // (x AND y, since 100vh overflows with the browser toolbar) and pushing the
+  // bottom nav below the visible viewport. Route every touch-primary device
+  // to the touch implementation; card sizing stays responsive via md:.
+  const isTouch = useIsMobile("(pointer: coarse)");
+  return isMobile || isTouch ? <PhotographyTouch /> : <PhotographyDesktop />;
 }
 
 // Shared parallax driver: keyed by photo id so the gallery structure (project
@@ -121,7 +127,7 @@ function useParallax() {
   return { cardRefs, imgRefs, apply };
 }
 
-function PhotographyMobile() {
+function PhotographyTouch() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const projects = usePhotoProjects();
   const { cardRefs, imgRefs, apply } = useParallax();
@@ -219,14 +225,14 @@ function PhotographyMobile() {
 
   return (
     <div ref={scrollRef} className="h-dvh w-screen overflow-x-auto overflow-y-hidden">
-      <main className="h-dvh w-max px-[20vw] pb-52 flex gap-4 items-center">
+      <main className="h-dvh w-max px-[20vw] pb-52 md:px-[calc(50vw-12rem)] md:pb-0 flex gap-4 items-center">
         {projects
           .flatMap((p) => p.photos)
           .map((photo) => (
             <ProjectImage
               key={photo.id}
               photo={photo}
-              cardClassName="w-[60vw] max-h-full"
+              cardClassName="w-[60vw] md:w-sm max-h-full"
               cardRefs={cardRefs}
               imgRefs={imgRefs}
             />
