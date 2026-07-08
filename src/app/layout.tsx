@@ -8,6 +8,7 @@ import { Navbar } from "@/components/layout/navbar";
 import { BottomNav } from "@/components/layout/bottom-nav";
 import { Sidebar } from "@/components/layout/sidebar/sidebar";
 import { ContentTransition } from "@/components/layout/content-transition";
+import { NoImageDrag } from "@/components/shared/no-image-drag";
 
 export const metadata: Metadata = {
   title: "Martin Rivet",
@@ -23,6 +24,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`h-full antialiased`}>
       <body className="min-h-full flex flex-col">
+        <NoImageDrag />
         <LoadingProvider>
           <VideoNavProvider>
             <PhotoNavProvider>
