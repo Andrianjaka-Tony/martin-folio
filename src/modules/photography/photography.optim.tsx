@@ -54,6 +54,11 @@ function activeProjectId(
 // don't fly by.
 // Vertical-swipe → horizontal-scroll boost on touch devices.
 const SWIPE_Y_SENSITIVITY = 2;
+// Damped touch scroll: gestures move a target, a rAF loop lerps the real
+// scrollLeft toward it; on release the last velocity is thrown into the
+// target so both axes share the same Lenis-like inertia.
+const TOUCH_LERP = 0.12;
+const TOUCH_THROW = 14;
 
 const SCROLL_BASE_DURATION = 2.4;
 const SCROLL_BASE_PHOTOS = 10;
@@ -173,18 +178,48 @@ function PhotographyTouch() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projects]);
 
-  // Touch: a vertical swipe (scroll Y) also drives the horizontal gallery —
-  // the vertical delta is mapped to scrollLeft. Horizontal swipes stay native.
-  // The vertical mapping gets a boost: 1:1 feels sluggish because a thumb
-  // travels less vertically than the horizontal distance it means to cover.
+  // Damped scroll driver shared by gestures and scroll-to-project: everything
+  // moves `target`, the rAF loop lerps the real scrollLeft toward it.
+  const targetRef = useRef(0);
+  const rafRef = useRef(0);
+  const runningRef = useRef(false);
+
+  const startLoop = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el || runningRef.current) return;
+    runningRef.current = true;
+    const step = () => {
+      const max = el.scrollWidth - el.clientWidth;
+      targetRef.current = Math.max(0, Math.min(targetRef.current, max));
+      const diff = targetRef.current - el.scrollLeft;
+      if (Math.abs(diff) < 0.5) {
+        el.scrollLeft = targetRef.current;
+        runningRef.current = false;
+        return;
+      }
+      el.scrollLeft += diff * TOUCH_LERP;
+      rafRef.current = requestAnimationFrame(step);
+    };
+    rafRef.current = requestAnimationFrame(step);
+  }, []);
+
+  // Touch: both axes drive the horizontal gallery — the dominant delta of each
+  // move feeds the damped target (vertical boosted: a thumb travels less
+  // vertically than the horizontal distance it means to cover). On release the
+  // last velocity is thrown so the gallery keeps gliding instead of stopping
+  // dead. Native panning is fully disabled (touch-action: none on the div).
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
+    targetRef.current = el.scrollLeft;
     let lastX = 0;
     let lastY = 0;
+    let velocity = 0;
     const onTouchStart = (e: TouchEvent) => {
       lastX = e.touches[0].clientX;
       lastY = e.touches[0].clientY;
+      velocity = 0;
+      targetRef.current = el.scrollLeft; // grab: kills any pending glide
     };
     const onTouchMove = (e: TouchEvent) => {
       const x = e.touches[0].clientX;
@@ -193,19 +228,27 @@ function PhotographyTouch() {
       const dy = lastY - y;
       lastX = x;
       lastY = y;
-      // Vertical-dominant → convert to horizontal scroll (and block page bounce).
-      if (Math.abs(dy) > Math.abs(dx)) {
-        el.scrollLeft += dy * SWIPE_Y_SENSITIVITY;
-        e.preventDefault();
-      }
+      const delta = Math.abs(dy) > Math.abs(dx) ? dy * SWIPE_Y_SENSITIVITY : dx;
+      velocity = velocity * 0.3 + delta * 0.7;
+      targetRef.current += delta;
+      startLoop();
+      e.preventDefault();
+    };
+    const onTouchEnd = () => {
+      targetRef.current += velocity * TOUCH_THROW;
+      startLoop();
     };
     el.addEventListener("touchstart", onTouchStart, { passive: true });
     el.addEventListener("touchmove", onTouchMove, { passive: false });
+    el.addEventListener("touchend", onTouchEnd, { passive: true });
     return () => {
       el.removeEventListener("touchstart", onTouchStart);
       el.removeEventListener("touchmove", onTouchMove);
+      el.removeEventListener("touchend", onTouchEnd);
+      cancelAnimationFrame(rafRef.current);
+      runningRef.current = false;
     };
-  }, []);
+  }, [startLoop]);
 
   // Register scroll-to-project (called by the bottom-nav indicator) + init.
   useEffect(() => {
@@ -216,7 +259,8 @@ function PhotographyTouch() {
       );
       const el = scrollRef.current;
       if (delta === null || !el) return;
-      el.scrollTo({ left: el.scrollLeft + delta, behavior: "smooth" });
+      targetRef.current = el.scrollLeft + delta;
+      startLoop();
     };
     if (projects[0]) {
       lastActive.current = projects[0].id;
@@ -229,11 +273,12 @@ function PhotographyTouch() {
   }, [projects]);
 
   return (
-    // touch-pan-x: the browser only ever pans horizontally natively — kills the
-    // small y drift/bounce during swipes; vertical gestures reach the JS handler.
+    // touch-none: the browser never pans natively — every gesture goes through
+    // the damped driver above, so x and y share the same inertia and there is
+    // no y drift/bounce during swipes.
     <div
       ref={scrollRef}
-      className="h-dvh w-screen overflow-x-auto overflow-y-hidden touch-pan-x overscroll-none"
+      className="h-dvh w-screen overflow-x-auto overflow-y-hidden touch-none overscroll-none"
     >
       <main className="h-dvh w-max px-[20vw] pb-52 md:px-[calc(50vw-12rem)] md:pb-0 flex gap-4 items-center">
         {projects
