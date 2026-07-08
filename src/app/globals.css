@@ -42,3 +42,10 @@ body {
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
 }
+
+/* Native image dragging looks cheap — disable it everywhere. The dragstart
+   guard in the layout covers Firefox, which ignores -webkit-user-drag. */
+img {
+  -webkit-user-drag: none;
+  user-select: none;
+}
