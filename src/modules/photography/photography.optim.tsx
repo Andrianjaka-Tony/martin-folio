@@ -52,6 +52,9 @@ function activeProjectId(
 // actual number of photos between the one at the viewport center and the
 // target project's first photo, so short hops stay snappy and long jumps
 // don't fly by.
+// Vertical-swipe → horizontal-scroll boost on touch devices.
+const SWIPE_Y_SENSITIVITY = 2;
+
 const SCROLL_BASE_DURATION = 2.4;
 const SCROLL_BASE_PHOTOS = 10;
 const SCROLL_MIN_DURATION = 0.8;
@@ -170,8 +173,10 @@ function PhotographyTouch() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projects]);
 
-  // Mobile: a vertical swipe (scroll Y) also drives the horizontal gallery —
+  // Touch: a vertical swipe (scroll Y) also drives the horizontal gallery —
   // the vertical delta is mapped to scrollLeft. Horizontal swipes stay native.
+  // The vertical mapping gets a boost: 1:1 feels sluggish because a thumb
+  // travels less vertically than the horizontal distance it means to cover.
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
@@ -190,7 +195,7 @@ function PhotographyTouch() {
       lastY = y;
       // Vertical-dominant → convert to horizontal scroll (and block page bounce).
       if (Math.abs(dy) > Math.abs(dx)) {
-        el.scrollLeft += dy;
+        el.scrollLeft += dy * SWIPE_Y_SENSITIVITY;
         e.preventDefault();
       }
     };
@@ -224,7 +229,12 @@ function PhotographyTouch() {
   }, [projects]);
 
   return (
-    <div ref={scrollRef} className="h-dvh w-screen overflow-x-auto overflow-y-hidden">
+    // touch-pan-x: the browser only ever pans horizontally natively — kills the
+    // small y drift/bounce during swipes; vertical gestures reach the JS handler.
+    <div
+      ref={scrollRef}
+      className="h-dvh w-screen overflow-x-auto overflow-y-hidden touch-pan-x overscroll-none"
+    >
       <main className="h-dvh w-max px-[20vw] pb-52 md:px-[calc(50vw-12rem)] md:pb-0 flex gap-4 items-center">
         {projects
           .flatMap((p) => p.photos)
