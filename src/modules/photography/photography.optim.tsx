@@ -54,10 +54,12 @@ function activeProjectId(
 // don't fly by.
 // Vertical-swipe → horizontal-scroll boost on touch devices.
 const SWIPE_Y_SENSITIVITY = 2;
-// Damped touch scroll: gestures move a target, a rAF loop lerps the real
+// Damped touch scroll: gestures move a target, a rAF loop damps the real
 // scrollLeft toward it; on release the last velocity is thrown into the
-// target so both axes share the same Lenis-like inertia.
-const TOUCH_LERP = 0.12;
+// target so both axes share the same Lenis-like inertia. The damping is
+// time-based exactly like Lenis (1 - exp(-lerp * 60 * dt)) so the feel is
+// framerate-independent; 0.1 is Lenis's default lerp.
+const TOUCH_LERP = 0.1;
 const TOUCH_THROW = 14;
 
 const SCROLL_BASE_DURATION = 2.4;
@@ -188,7 +190,11 @@ function PhotographyTouch() {
     const el = scrollRef.current;
     if (!el || runningRef.current) return;
     runningRef.current = true;
-    const step = () => {
+    let lastTime = performance.now();
+    const step = (time: number) => {
+      // Clamp dt so a background-tab pause doesn't teleport the scroll.
+      const dt = Math.min((time - lastTime) / 1000, 0.05);
+      lastTime = time;
       const max = el.scrollWidth - el.clientWidth;
       targetRef.current = Math.max(0, Math.min(targetRef.current, max));
       const diff = targetRef.current - el.scrollLeft;
@@ -197,7 +203,7 @@ function PhotographyTouch() {
         runningRef.current = false;
         return;
       }
-      el.scrollLeft += diff * TOUCH_LERP;
+      el.scrollLeft += diff * (1 - Math.exp(-TOUCH_LERP * 60 * dt));
       rafRef.current = requestAnimationFrame(step);
     };
     rafRef.current = requestAnimationFrame(step);
