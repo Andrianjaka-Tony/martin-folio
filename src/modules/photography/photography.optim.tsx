@@ -48,6 +48,44 @@ function activeProjectId(
   return active;
 }
 
+// The 2.4s base duration feels right when crossing ~10 photos; scale it by the
+// actual number of photos between the one at the viewport center and the
+// target project's first photo, so short hops stay snappy and long jumps
+// don't fly by.
+const SCROLL_BASE_DURATION = 2.4;
+const SCROLL_BASE_PHOTOS = 10;
+const SCROLL_MIN_DURATION = 0.8;
+const SCROLL_MAX_DURATION = 5;
+
+function scrollDuration(
+  projects: PhotoProject[],
+  targetId: string,
+  cardRefs: React.RefObject<Map<string, HTMLDivElement>>,
+): number {
+  const photos = projects.flatMap((p) => p.photos);
+  const centerX = window.innerWidth / 2;
+
+  let currentIndex = 0;
+  let best = Infinity;
+  photos.forEach((photo, i) => {
+    const card = cardRefs.current.get(photo.id);
+    if (!card) return;
+    const rect = card.getBoundingClientRect();
+    const distance = Math.abs(rect.left + rect.width / 2 - centerX);
+    if (distance < best) {
+      best = distance;
+      currentIndex = i;
+    }
+  });
+
+  const firstId = projects.find((p) => p.id === targetId)?.photos[0]?.id;
+  const targetIndex = firstId ? photos.findIndex((p) => p.id === firstId) : currentIndex;
+  const count = Math.abs(targetIndex - currentIndex);
+
+  const duration = SCROLL_BASE_DURATION * (count / SCROLL_BASE_PHOTOS);
+  return Math.min(SCROLL_MAX_DURATION, Math.max(SCROLL_MIN_DURATION, duration));
+}
+
 // Horizontal distance to scroll so a project's first photo lands at the center.
 function firstPhotoDelta(
   project: PhotoProject | undefined,
@@ -244,7 +282,7 @@ function PhotographyDesktop() {
       );
       const l = lenisRef.current;
       if (delta === null || !l) return;
-      l.scrollTo(l.scroll + delta, { duration: 2.4 });
+      l.scrollTo(l.scroll + delta, { duration: scrollDuration(projects, id, cardRefs) });
     };
     if (projects[0]) {
       lastActive.current = projects[0].id;
