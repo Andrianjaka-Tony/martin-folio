@@ -46,8 +46,9 @@ export function SidebarCard({ video }: Props) {
 
       {/* Grayscale layer: hovering a card greys all the others (the grid is
           group/grid, triggered by a card hover only — not the gaps) — except
-          the one being hovered (group/card overrides). */}
-      <div className="pointer-events-none absolute inset-0 opacity-0 backdrop-grayscale transition-opacity duration-300 group-has-[button:hover]/grid:opacity-100 group-hover/card:opacity-0!" />
+          the one being hovered (group/card overrides). pointer-fine: keeps it
+          off on touch devices, where a tap "sticks" the hover state. */}
+      <div className="pointer-events-none absolute inset-0 opacity-0 backdrop-grayscale transition-opacity duration-300 pointer-fine:group-has-[button:hover]/grid:opacity-100 group-hover/card:opacity-0!" />
 
       <div className="absolute top-0 left-0 h-full w-full bg-linear-to-t from-black to-transparent flex items-end p-2">
         {/* Masked title: duplicate sliding up on hover (cf. video-controller). */}
