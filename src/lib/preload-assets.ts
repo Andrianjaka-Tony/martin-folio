@@ -63,7 +63,12 @@ export async function preloadAssets(
     ...videoProjects.map((p) => p.placeholder),
     ...photoProjects.flatMap((p) => p.photos.map((ph) => ph.source)),
   ].filter(Boolean);
-  const videos = videoProjects.map((p) => p.source).filter(Boolean);
+  // Touch devices: skip video preloading entirely — the metadata fetches cost
+  // one connection each on slow mobile links, and the cached elements eat into
+  // iOS Safari's media-element budget (which can block the first play()).
+  // The player fetches lazily instead.
+  const isTouch = window.matchMedia("(pointer: coarse)").matches;
+  const videos = isTouch ? [] : videoProjects.map((p) => p.source).filter(Boolean);
 
   const total = images.length + videos.length;
   let loaded = 0;
