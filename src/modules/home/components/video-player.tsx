@@ -121,7 +121,9 @@ export function VideoPlayer({ video, isActive }: Props) {
 
     if (!cached) {
       el.src = mediaUrl(video.source);
-      el.preload = "auto";
+      // metadata only: 16 players buffering at once blows iOS Safari's media
+      // budget (and the bandwidth). The active player upgrades itself below.
+      el.preload = "metadata";
     }
     el.muted = true;
     el.loop = true;
@@ -139,13 +141,23 @@ export function VideoPlayer({ video, isActive }: Props) {
   }, [video.source]);
 
   useEffect(() => {
-    if (!videoRef.current) return;
+    const el = videoRef.current;
+    if (!el) return;
 
     if (isActive) {
-      videoRef.current.play().catch(() => {});
-    } else {
-      videoRef.current.pause();
+      el.preload = "auto";
+      // iOS: an element can come out of the preload cache stalled (readyState
+      // 0 after a slow-line timeout, or evicted by Safari's media budget) —
+      // play() then rejects silently and the video never starts. load()
+      // revives it, and if play() is still refused we retry once data lands.
+      if (el.readyState === 0) el.load();
+      const retry = () => {
+        el.play().catch(() => {});
+      };
+      el.play().catch(() => el.addEventListener("canplay", retry, { once: true }));
+      return () => el.removeEventListener("canplay", retry);
     }
+    el.pause();
   }, [isActive]);
 
   // "F" enters fullscreen. Only attached for the visible video and only while
