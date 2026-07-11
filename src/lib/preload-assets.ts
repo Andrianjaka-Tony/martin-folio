@@ -1,4 +1,4 @@
-import { mediaUrl } from "@/lib/media";
+import { mediaUrl, videoVariant } from "@/lib/media";
 import { PhotoProject, VideoProject } from "@/types/project.type";
 
 // Cache keyed by the raw (/media/…) path; the actual fetch goes through mediaUrl().
@@ -24,10 +24,12 @@ const VIDEO_TIMEOUT_MS = 15000;
 
 // Metadata only — never play() during preload, so connections aren't held open
 // (that previously saturated the pool and blocked client navigation).
-function loadVideo(src: string): Promise<HTMLVideoElement> {
+function loadVideo(src: string, eager = false): Promise<HTMLVideoElement> {
   return new Promise((resolve, reject) => {
     const video = document.createElement("video");
-    video.preload = "metadata";
+    // eager: keep buffering frames in the background after metadata resolves,
+    // so the first video can start the instant the loading screen leaves.
+    video.preload = eager ? "auto" : "metadata";
     video.muted = true;
     video.playsInline = true;
 
@@ -48,7 +50,7 @@ function loadVideo(src: string): Promise<HTMLVideoElement> {
       clearTimeout(timeout);
       reject(new Error(`Failed to load video: ${src}`));
     };
-    video.src = mediaUrl(src);
+    video.src = mediaUrl(videoVariant(src));
     video.load();
   });
 }
@@ -63,12 +65,13 @@ export async function preloadAssets(
     ...videoProjects.map((p) => p.placeholder),
     ...photoProjects.flatMap((p) => p.photos.map((ph) => ph.source)),
   ].filter(Boolean);
-  // Touch devices: skip video preloading entirely — the metadata fetches cost
-  // one connection each on slow mobile links, and the cached elements eat into
-  // iOS Safari's media-element budget (which can block the first play()).
-  // The player fetches lazily instead.
+  // Touch devices: preload only the FIRST video, but eagerly (preload=auto) —
+  // it buffers frames during the loading screen so playback starts the moment
+  // the site appears. The other 15 stay untouched: their fetches would eat
+  // iOS Safari's media budget and compete for the mobile link's bandwidth.
   const isTouch = window.matchMedia("(pointer: coarse)").matches;
-  const videos = isTouch ? [] : videoProjects.map((p) => p.source).filter(Boolean);
+  const allVideos = videoProjects.map((p) => p.source).filter(Boolean);
+  const videos = isTouch ? allVideos.slice(0, 1) : allVideos;
 
   const total = images.length + videos.length;
   let loaded = 0;
@@ -76,6 +79,6 @@ export async function preloadAssets(
 
   await Promise.all([
     ...images.map((src) => loadImage(src).then(tick).catch(tick)),
-    ...videos.map((src) => loadVideo(src).then(tick).catch(tick)),
+    ...videos.map((src) => loadVideo(src, isTouch).then(tick).catch(tick)),
   ]);
 }
