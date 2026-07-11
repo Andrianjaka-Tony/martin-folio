@@ -144,20 +144,33 @@ export function VideoPlayer({ video, isActive }: Props) {
     const el = videoRef.current;
     if (!el) return;
 
-    if (isActive) {
-      el.preload = "auto";
-      // iOS: an element can come out of the preload cache stalled (readyState
-      // 0 after a slow-line timeout, or evicted by Safari's media budget) —
-      // play() then rejects silently and the video never starts. load()
-      // revives it, and if play() is still refused we retry once data lands.
-      if (el.readyState === 0) el.load();
-      const retry = () => {
-        el.play().catch(() => {});
-      };
-      el.play().catch(() => el.addEventListener("canplay", retry, { once: true }));
-      return () => el.removeEventListener("canplay", retry);
+    if (!isActive) {
+      el.pause();
+      return;
     }
-    el.pause();
+
+    el.preload = "auto";
+    if (el.readyState === 0) el.load();
+
+    // iOS refuses play() for many reasons (data not ready yet on a slow link,
+    // media-element budget, Low Power Mode) and rejects silently. Keep kicking
+    // the muted background video until it actually plays: when data lands, on
+    // a heartbeat, and on any touch (a user gesture lifts autoplay refusals).
+    // Muted-only, so a deliberate pause in the unmuted fullscreen/modal
+    // player is never overridden.
+    const kick = () => {
+      if (el.paused && el.muted) el.play().catch(() => {});
+    };
+    kick();
+    el.addEventListener("canplay", kick);
+    window.addEventListener("touchend", kick);
+    const heartbeat = window.setInterval(kick, 1500);
+
+    return () => {
+      el.removeEventListener("canplay", kick);
+      window.removeEventListener("touchend", kick);
+      window.clearInterval(heartbeat);
+    };
   }, [isActive]);
 
   // "F" enters fullscreen. Only attached for the visible video and only while
