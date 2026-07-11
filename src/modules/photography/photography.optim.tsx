@@ -29,21 +29,28 @@ function cardProgress(card: HTMLDivElement, viewportWidth: number): number | nul
   return Math.max(0, Math.min(1, progress));
 }
 
-// The active project = the last one whose first photo's center has reached (or
-// passed to the left of) the viewport center. Projects are in scroll order.
+// The active project = the one owning the photo whose card center is nearest
+// to the viewport center — i.e. exactly "the photo at the center of the
+// screen". (The previous rule — first photo's center having passed the
+// center — flipped the indicator half a card too late.)
 function activeProjectId(
   projects: PhotoProject[],
   cardRefs: React.RefObject<Map<string, HTMLDivElement>>,
 ): string | null {
   const centerX = window.innerWidth / 2;
   let active: string | null = projects[0]?.id ?? null;
+  let best = Infinity;
   for (const project of projects) {
-    const first = project.photos[0];
-    const card = first && cardRefs.current.get(first.id);
-    if (!card) continue;
-    const rect = card.getBoundingClientRect();
-    if (rect.left + rect.width / 2 <= centerX + 1) active = project.id;
-    else break;
+    for (const photo of project.photos) {
+      const card = cardRefs.current.get(photo.id);
+      if (!card) continue;
+      const rect = card.getBoundingClientRect();
+      const distance = Math.abs(rect.left + rect.width / 2 - centerX);
+      if (distance < best) {
+        best = distance;
+        active = project.id;
+      }
+    }
   }
   return active;
 }
