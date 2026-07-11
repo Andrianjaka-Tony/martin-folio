@@ -12,7 +12,7 @@ import { useFullScreen } from "@/providers/full-screen.provider";
 import { useSidebar } from "@/providers/sidebar.provider";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { getAsset } from "@/lib/preload-assets";
-import { mediaUrl } from "@/lib/media";
+import { mediaUrl, videoVariant } from "@/lib/media";
 import { isFormField } from "@/lib/dom";
 
 type Props = { video: VideoProject; isActive: boolean };
@@ -120,15 +120,12 @@ export function VideoPlayer({ video, isActive }: Props) {
     const el = cached ?? document.createElement("video");
 
     if (!cached) {
-      el.src = mediaUrl(video.source);
-      // metadata only: 16 players buffering at once blows iOS Safari's media
-      // budget (and the bandwidth). The active player upgrades itself below.
-      el.preload = "metadata";
+      el.src = mediaUrl(videoVariant(video.source));
+      // Inactive players must not fetch anything on touch devices: every byte
+      // competes with the active video on a mobile link. Desktop keeps
+      // metadata (cheap, and the cache usually covers it anyway).
+      el.preload = window.matchMedia("(pointer: coarse)").matches ? "none" : "metadata";
     }
-    // Until the video has frames (slow link, or iOS Low Power Mode blocking
-    // autoplay), show the project cover instead of a black box. The covers
-    // are already preloaded, so this paints instantly.
-    el.poster = mediaUrl(video.placeholder);
     el.muted = true;
     el.loop = true;
     el.playsInline = true;
