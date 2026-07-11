@@ -53,7 +53,7 @@ function activeProjectId(
 // target project's first photo, so short hops stay snappy and long jumps
 // don't fly by.
 // Vertical-swipe → horizontal-scroll boost on touch devices.
-const SWIPE_Y_SENSITIVITY = 2;
+const SWIPE_Y_SENSITIVITY = 2.5;
 // Damped touch scroll: gestures move a target, a rAF loop damps the real
 // scrollLeft toward it; on release the last velocity is thrown into the
 // target so both axes share the same Lenis-like inertia. The damping is
