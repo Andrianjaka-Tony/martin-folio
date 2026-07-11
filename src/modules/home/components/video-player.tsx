@@ -125,6 +125,10 @@ export function VideoPlayer({ video, isActive }: Props) {
       // budget (and the bandwidth). The active player upgrades itself below.
       el.preload = "metadata";
     }
+    // Until the video has frames (slow link, or iOS Low Power Mode blocking
+    // autoplay), show the project cover instead of a black box. The covers
+    // are already preloaded, so this paints instantly.
+    el.poster = mediaUrl(video.placeholder);
     el.muted = true;
     el.loop = true;
     el.playsInline = true;
