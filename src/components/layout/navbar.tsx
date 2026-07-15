@@ -51,7 +51,7 @@ export function Navbar() {
           height={29}
           className="w-full h-auto"
         />
-        <div className="mt-1 flex items-center justify-between max-md:text-[10px]">
+        <div className="mt-0 flex items-center justify-between max-md:text-[10px]">
           <span>Director</span>
           <span>&</span>
           <span>Photographer</span>
