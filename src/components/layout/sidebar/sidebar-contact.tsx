@@ -70,8 +70,16 @@ export function SidebarContact({ resetCategory }: { resetCategory: () => void })
       </div>
 
       <div className="grid grid-cols-2 gap-8 font-light">
-        <p className="underline underline-offset-2 contact-text">Instagram</p>
-        <p className="underline underline-offset-2 contact-text">Vimeo</p>
+        <p className="underline underline-offset-2 contact-text">
+          <a href="https://www.instagram.com/m.rivet" target="_blank" rel="noreferrer">
+            Instagram
+          </a>
+        </p>
+        <p className="underline underline-offset-2 contact-text">
+          <a href="https://vimeo.com/user145212703" target="_blank" rel="noreferrer">
+            Vimeo
+          </a>
+        </p>
       </div>
 
       <div>
