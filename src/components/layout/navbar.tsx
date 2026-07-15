@@ -39,6 +39,13 @@ export function Navbar() {
       <div className="w-44 flex flex-col max-md:w-36">
         <img
           src={mediaUrl("/media/images/logo.svg")}
+          // The admin stores the logo as logo.svg OR logo.png (one at a time):
+          // if the SVG 404s, swap to the PNG.
+          onError={(e) => {
+            const img = e.currentTarget;
+            const png = mediaUrl("/media/images/logo.png");
+            if (img.src !== png) img.src = png;
+          }}
           alt="Martin Rivet"
           width={186}
           height={29}
