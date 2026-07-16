@@ -74,6 +74,25 @@ export function LoadingProvider({ children }: { children: React.ReactNode }) {
     };
   }, [router]);
 
+  // The CMS edits content live: refetch silently whenever the tab regains
+  // focus, so an admin change shows without a full reload of an open tab.
+  useEffect(() => {
+    const refresh = async () => {
+      if (document.visibilityState !== "visible") return;
+      try {
+        const res = await fetch("/content.json", { cache: "no-store" });
+        const data = await res.json();
+        setProjects(data.projects ?? []);
+        setPhotoProjects(data.photoProjects ?? []);
+        setCategories(data.categories ?? []);
+      } catch {
+        // keep the current data on a failed refresh
+      }
+    };
+    document.addEventListener("visibilitychange", refresh);
+    return () => document.removeEventListener("visibilitychange", refresh);
+  }, []);
+
   return (
     <LoadingContext.Provider value={{ isLoading, progress, projects, photoProjects, categories }}>
       {isMounted && <LoadingScreen />}
