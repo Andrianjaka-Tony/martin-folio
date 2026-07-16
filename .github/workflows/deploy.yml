@@ -1,0 +1,44 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+# One deploy at a time; a new push waits for the current one to finish.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Build (export statique)
+        run: |
+          npm ci
+          npm run build
+
+      - name: Clé SSH
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "${{ secrets.VPS_SSH_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H 2.24.13.213 >> ~/.ssh/known_hosts
+
+      - name: Rsync vers le VPS
+        # Media + content.json vivent dans /var/www/media (gérés par le CMS), jamais ici.
+        run: |
+          rsync -avz --delete --exclude='.DS_Store' --exclude='content.json' \
+            -e "ssh -i ~/.ssh/deploy_key" \
+            out/ ubuntu@2.24.13.213:/var/www/martin-folio/
+
+      - name: Vérification
+        run: curl -sf -o /dev/null -w "HTTP %{http_code}\n" https://martinrivet.com/
