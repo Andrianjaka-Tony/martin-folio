@@ -2,15 +2,13 @@
 
 import { usePathname } from "next/navigation";
 
-import { VideoProject } from "@/types/project.type";
+import { PhotoProject, VideoProject } from "@/types/project.type";
 import { mediaUrl } from "@/lib/media";
 import { useSidebar } from "@/providers/sidebar.provider";
+import { usePhotoNav } from "@/providers/photo-nav.provider";
 import { usePageTransition } from "@/lib/page-transition";
 
-type Props = {
-  video: VideoProject;
-};
-export function SidebarCard({ video }: Props) {
+export function SidebarCard({ video }: { video: VideoProject }) {
   const pathname = usePathname();
   const { close } = useSidebar();
   const { push } = usePageTransition();
@@ -30,16 +28,50 @@ export function SidebarCard({ video }: Props) {
     }
   };
 
+  return <SidebarCardShell image={video.placeholder} title={video.title} onClick={handleClick} />;
+}
+
+// Photo projects live in the same grid: clicking one scrolls the /photography
+// gallery to the project (directly when already there, via ?p=<id> otherwise).
+export function SidebarPhotoCard({ project }: { project: PhotoProject }) {
+  const pathname = usePathname();
+  const { close } = useSidebar();
+  const { scrollToRef } = usePhotoNav();
+  const { push } = usePageTransition();
+
+  const handleClick = () => {
+    if (pathname === "/photography") {
+      scrollToRef.current(project.id);
+      close();
+    } else {
+      close();
+      push(`/photography?p=${project.id}`);
+    }
+  };
+
+  const image = project.photos[0]?.source ?? "";
+  return <SidebarCardShell image={image} title={project.name} onClick={handleClick} />;
+}
+
+function SidebarCardShell({
+  image,
+  title,
+  onClick,
+}: {
+  image: string;
+  title: string;
+  onClick: () => void;
+}) {
   return (
     <button
       type="button"
-      onClick={handleClick}
+      onClick={onClick}
       className="project-card group/card relative block w-full cursor-pointer! overflow-hidden text-left"
       style={{ aspectRatio: 232 / 220, opacity: 0 }}
     >
       <img
-        src={mediaUrl(video.placeholder)}
-        alt={video.title}
+        src={mediaUrl(image)}
+        alt={title}
         className="w-full h-full object-cover"
         style={{ aspectRatio: 232 / 220 }}
       />
@@ -54,13 +86,13 @@ export function SidebarCard({ video }: Props) {
         {/* Masked title: duplicate sliding up on hover (cf. video-controller). */}
         <span className="relative block overflow-hidden leading-none uppercase">
           <span className="block leading-none transition-transform duration-300 ease-out group-hover/card:-translate-y-full">
-            {video.title}
+            {title}
           </span>
           <span
             aria-hidden
             className="absolute inset-0 block leading-none translate-y-full transition-transform duration-300 ease-out group-hover/card:translate-y-0"
           >
-            {video.title}
+            {title}
           </span>
         </span>
       </div>
