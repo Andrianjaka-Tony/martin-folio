@@ -115,6 +115,18 @@ function firstPhotoDelta(
   return rect.left + rect.width / 2 - window.innerWidth / 2;
 }
 
+// Reads and consumes the ?p=<projectId> deep link set by the sidebar's photo
+// cards (mirrors the home's ?v=<id> handling).
+function consumeProjectParam(): string | null {
+  const params = new URLSearchParams(window.location.search);
+  const target = params.get("p");
+  if (!target) return null;
+  params.delete("p");
+  const qs = params.toString();
+  window.history.replaceState(null, "", window.location.pathname + (qs ? `?${qs}` : ""));
+  return target;
+}
+
 export function PhotographyOptim() {
   const isMobile = useIsMobile();
   // Tablets: wide enough for the desktop breakpoint but touch-driven — Lenis
@@ -285,6 +297,25 @@ function PhotographyTouch() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projects]);
 
+  // Arriving from the sidebar via /photography?p=<id>: position instantly
+  // (the page transition already covers the jump).
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!projects.length || !el) return;
+    const target = consumeProjectParam();
+    if (!target) return;
+    const delta = firstPhotoDelta(
+      projects.find((p) => p.id === target),
+      cardRefs,
+    );
+    if (delta !== null) {
+      el.scrollLeft += delta;
+      targetRef.current = el.scrollLeft;
+      updateActive();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [projects]);
+
   return (
     // touch-none: the browser never pans natively — every gesture goes through
     // the damped driver above, so x and y share the same inertia and there is
@@ -367,6 +398,21 @@ function PhotographyDesktop() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projects]);
+
+  // Arriving from the sidebar via /photography?p=<id>: position instantly
+  // (the page transition already covers the jump).
+  useEffect(() => {
+    if (!projects.length || !lenis) return;
+    const target = consumeProjectParam();
+    if (!target) return;
+    const delta = firstPhotoDelta(
+      projects.find((p) => p.id === target),
+      cardRefs,
+    );
+    if (delta !== null) lenis.scrollTo(lenis.scroll + delta, { immediate: true, force: true });
+    updateActive();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [projects, lenis]);
 
   return (
     <ReactLenis root options={{ duration: 2, orientation: "horizontal" }}>
