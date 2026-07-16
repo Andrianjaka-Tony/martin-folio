@@ -130,7 +130,9 @@ export function VideoList() {
   useEffect(() => {
     // Core wheel transition: slide from the current video to an arbitrary index
     // (adjacent for the wheel, any target for a sidebar click on "/").
-    const transitionTo = (next: number) => {
+    // forcedDir keeps the slide direction natural when the index wraps around
+    // (last → first must still slide forward).
+    const transitionTo = (next: number, forcedDir?: 1 | -1) => {
       if (isFullScreenRef.current) return;
       if (isAnimating.current) return;
 
@@ -138,7 +140,7 @@ export function VideoList() {
       const current = currentIndexRef.current;
 
       if (next === current || next < 0 || next >= projects.length) return;
-      const dir: 1 | -1 = next > current ? 1 : -1;
+      const dir: 1 | -1 = forcedDir ?? (next > current ? 1 : -1);
 
       const currentEl = videoRefs.current[current];
       const nextEl = videoRefs.current[next];
@@ -177,7 +179,13 @@ export function VideoList() {
       }
     };
 
-    const go = (dir: 1 | -1) => transitionTo(currentIndexRef.current + dir);
+    // Infinite loop: past the last project we wrap back to the first (and
+    // conversely), always sliding in the gesture's direction.
+    const go = (dir: 1 | -1) => {
+      const len = projectsRef.current.length;
+      if (!len) return;
+      transitionTo((currentIndexRef.current + dir + len) % len, dir);
+    };
     goRef.current = go;
     transitionToRef.current = transitionTo;
 
