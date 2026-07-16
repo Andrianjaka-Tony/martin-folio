@@ -4,11 +4,11 @@ import { useMemo, useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 
-import { SidebarCard } from "@/components/layout/sidebar/sidebar-card";
+import { SidebarCard, SidebarPhotoCard } from "@/components/layout/sidebar/sidebar-card";
 import { SidebarCategory } from "@/components/layout/sidebar/sidebar.type";
 
 import { VideoProject } from "@/types/project.type";
-import { useProjects } from "@/providers/loading.provider";
+import { usePhotoProjects, useProjects } from "@/providers/loading.provider";
 
 type Props = {
   category: SidebarCategory;
@@ -16,6 +16,7 @@ type Props = {
 export function SidebarGrid({ category }: Props) {
   const ref = useRef(null);
   const allProjects = useProjects();
+  const allPhotoProjects = usePhotoProjects();
 
   const projects = useMemo(() => {
     const videos = allProjects.filter((p): p is VideoProject => p.type === "video");
@@ -23,6 +24,14 @@ export function SidebarGrid({ category }: Props) {
       ? videos
       : videos.filter((project) => project.categories.includes(category));
   }, [allProjects, category]);
+
+  const photoProjects = useMemo(
+    () =>
+      category === "all"
+        ? allPhotoProjects
+        : allPhotoProjects.filter((project) => project.categories.includes(category)),
+    [allPhotoProjects, category],
+  );
 
   const prevCategory = useRef(category);
 
@@ -52,6 +61,9 @@ export function SidebarGrid({ category }: Props) {
     >
       {projects.map((video) => (
         <SidebarCard key={video.id} video={video} />
+      ))}
+      {photoProjects.map((project) => (
+        <SidebarPhotoCard key={project.id} project={project} />
       ))}
     </div>
   );
