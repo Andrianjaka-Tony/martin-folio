@@ -120,7 +120,8 @@ function useCurrentProject(
         containerRef.current?.querySelectorAll<HTMLElement>(".image-project-card") ?? [],
       );
       const overlay = document.createElement("div");
-      overlay.style.cssText = "position:fixed;inset:0;z-index:5;pointer-events:none;overflow:hidden";
+      overlay.style.cssText =
+        "position:fixed;inset:0;z-index:5;pointer-events:none;overflow:hidden";
       const clones: HTMLElement[] = [];
       for (const card of cards) {
         const rect = card.getBoundingClientRect();
@@ -147,7 +148,7 @@ function useCurrentProject(
         filter: "blur(40px)",
         duration: 1.1,
         stagger,
-        ease: "power2.in",
+        ease: "power3.out",
         onComplete: () => overlay.remove(),
       });
     };
