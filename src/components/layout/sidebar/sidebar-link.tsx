@@ -13,17 +13,17 @@ type SidebarLinkProps = {
   currentCategory: SidebarCategory;
   changeCategory: (category: SidebarCategory) => void;
 };
+// Refs only — never CSS selectors: category names can contain spaces (the
+// admin allows them), which silently break `#sidebar-link-<name>` selectors
+// and leave the underline stuck visible.
 export function SidebarLink({
   children,
   category,
   currentCategory,
   changeCategory,
 }: SidebarLinkProps) {
-  const ref = useRef(null);
-
-  const id = `sidebar-link-${category}`;
-  const selector = `#${id}`;
-  const lineSelector = `#${id} div`;
+  const linkRef = useRef<HTMLAnchorElement>(null);
+  const lineRef = useRef<HTMLDivElement>(null);
 
   const isActive = category === currentCategory;
   const isFirstRender = useRef(true);
@@ -32,14 +32,14 @@ export function SidebarLink({
   useEffect(() => {
     if (isFirstRender.current) {
       isFirstRender.current = false;
-      gsap.set(selector, { opacity: isActive ? 1 : 0.4 });
-      gsap.set(lineSelector, { x: isActive ? "0%" : "-101%" });
+      gsap.set(linkRef.current, { opacity: isActive ? 1 : 0.4 });
+      gsap.set(lineRef.current, { x: isActive ? "0%" : "-101%" });
       return;
     }
 
-    gsap.killTweensOf([selector, lineSelector]);
-    gsap.to(selector, { opacity: isActive ? 1 : 0.4, duration: 0.3, ease: "power2.inOut" });
-    gsap.to(lineSelector, { x: isActive ? "0%" : "-101%", duration: 0.4, ease: "expo.inOut" });
+    gsap.killTweensOf([linkRef.current, lineRef.current]);
+    gsap.to(linkRef.current, { opacity: isActive ? 1 : 0.4, duration: 0.3, ease: "power2.inOut" });
+    gsap.to(lineRef.current, { x: isActive ? "0%" : "-101%", duration: 0.4, ease: "expo.inOut" });
   }, [isActive]);
 
   const handleClick = (event: MouseEvent) => {
@@ -52,24 +52,23 @@ export function SidebarLink({
   const handleMouseEnter = () => {
     if (isActive) return;
 
-    gsap.to(selector, { opacity: 1, duration: 0.4, ease: "expo.inOut" });
-    gsap.killTweensOf(lineSelector);
-    gsap.set(lineSelector, { x: "-101%" });
-    gsap.to(lineSelector, { x: 0, duration: 0.4, ease: "expo.inOut" });
+    gsap.to(linkRef.current, { opacity: 1, duration: 0.4, ease: "expo.inOut" });
+    gsap.killTweensOf(lineRef.current);
+    gsap.set(lineRef.current, { x: "-101%" });
+    gsap.to(lineRef.current, { x: 0, duration: 0.4, ease: "expo.inOut" });
   };
 
   const handleMouseLeave = () => {
     if (isActive) return;
 
-    gsap.to(selector, { opacity: 0.4, duration: 0.4, ease: "expo.inOut" });
-    gsap.killTweensOf(lineSelector);
-    gsap.to(lineSelector, { x: "101%", duration: 0.4, ease: "expo.inOut" });
+    gsap.to(linkRef.current, { opacity: 0.4, duration: 0.4, ease: "expo.inOut" });
+    gsap.killTweensOf(lineRef.current);
+    gsap.to(lineRef.current, { x: "101%", duration: 0.4, ease: "expo.inOut" });
   };
 
   return (
     <Link
-      ref={ref}
-      id={id}
+      ref={linkRef}
       onClick={handleClick}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
@@ -77,7 +76,12 @@ export function SidebarLink({
       className="relative block pb-0.5 overflow-x-hidden"
     >
       {children}
-      <div className="absolute bottom-0 left-0 w-full h-px bg-black" />
+      {/* Hidden before hydration: GSAP takes over from this initial state. */}
+      <div
+        ref={lineRef}
+        className="absolute bottom-0 left-0 w-full h-px bg-black"
+        style={{ transform: "translateX(-101%)" }}
+      />
     </Link>
   );
 }
