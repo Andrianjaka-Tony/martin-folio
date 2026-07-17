@@ -20,9 +20,10 @@ export function Sidebar() {
   const isMobile = useIsMobile();
   const [topOffset, setTopOffset] = useState(0);
 
-  // Mobile: the modal starts right below the navbar's logo block (which stays
-  // visible above it) instead of covering the full viewport. Measured live —
-  // the logo height depends on the uploaded file (SVG or PNG).
+  // Mobile: the modal starts right below the navbar's logo block (wordmark +
+  // "Director & Photographer"), which stays visible above it. offsetHeight
+  // (not rects) so the navbar's entrance transform can't skew the measure;
+  // + 16px of breathing room. Height derives from 100dvh.
   useEffect(() => {
     if (!isMobile) {
       setTopOffset(0);
@@ -30,7 +31,7 @@ export function Sidebar() {
     }
     const measure = () => {
       const logo = document.getElementById("navbar-logo");
-      setTopOffset(logo ? Math.round(logo.getBoundingClientRect().bottom) : 0);
+      setTopOffset(logo ? logo.offsetHeight + 16 : 0);
     };
     measure();
     window.addEventListener("resize", measure);
