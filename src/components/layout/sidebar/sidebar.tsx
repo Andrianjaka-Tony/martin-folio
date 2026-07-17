@@ -7,6 +7,7 @@ import { SidebarLinks } from "@/components/layout/sidebar/sidebar-links";
 import { SidebarCategory } from "@/components/layout/sidebar/sidebar.type";
 import { SmoothZone } from "@/components/shared/smooth-zone";
 import { useSidebar } from "@/providers/sidebar.provider";
+import { useIsMobile } from "@/hooks/use-is-mobile";
 import gsap from "gsap";
 import { useEffect, useRef, useState } from "react";
 
@@ -16,6 +17,25 @@ export function Sidebar() {
 
   const { isOpened, view, setView, close } = useSidebar();
   const [currentCategory, setCurrentCategory] = useState<SidebarCategory>("all");
+  const isMobile = useIsMobile();
+  const [topOffset, setTopOffset] = useState(0);
+
+  // Mobile: the modal starts right below the navbar's logo block (which stays
+  // visible above it) instead of covering the full viewport. Measured live —
+  // the logo height depends on the uploaded file (SVG or PNG).
+  useEffect(() => {
+    if (!isMobile) {
+      setTopOffset(0);
+      return;
+    }
+    const measure = () => {
+      const logo = document.getElementById("navbar-logo");
+      setTopOffset(logo ? Math.round(logo.getBoundingClientRect().bottom) : 0);
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [isMobile]);
 
   const resetCategory = () => setCurrentCategory("all");
 
@@ -53,7 +73,12 @@ export function Sidebar() {
       <div
         id="all-projects-modal"
         className="bg-white text-black fixed z-20 top-0 right-0 h-screen w-xl max-md:w-screen"
-        style={{ clipPath: "polygon(100% 0%, 100% 0%, 100% 100%, 100% 100%)" }}
+        style={{
+          clipPath: "polygon(100% 0%, 100% 0%, 100% 100%, 100% 100%)",
+          ...(isMobile && topOffset
+            ? { top: topOffset, height: `calc(100dvh - ${topOffset}px)` }
+            : {}),
+        }}
       >
         <SmoothZone
           id="sidebar-content"
