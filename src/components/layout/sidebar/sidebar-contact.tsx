@@ -10,6 +10,42 @@ import { X } from "lucide-react";
 gsap.registerPlugin(SplitText);
 gsap.registerPlugin(useGSAP);
 
+// Same sliding underline as the category links (SidebarLink): the line enters
+// from the left on hover and exits to the right on leave.
+function AarakeLink() {
+  const lineRef = useRef<HTMLSpanElement>(null);
+
+  const enter = () => {
+    gsap.killTweensOf(lineRef.current);
+    gsap.set(lineRef.current, { x: "-101%" });
+    gsap.to(lineRef.current, { x: 0, duration: 0.4, ease: "expo.inOut" });
+  };
+  const leave = () => {
+    gsap.killTweensOf(lineRef.current);
+    gsap.to(lineRef.current, { x: "101%", duration: 0.4, ease: "expo.inOut" });
+  };
+
+  return (
+    <a
+      href="https://aarake.studio"
+      target="_blank"
+      rel="noreferrer"
+      onMouseEnter={enter}
+      onMouseLeave={leave}
+    >
+      Website by{" "}
+      <span className="relative inline-block pb-0.5 overflow-x-hidden align-bottom">
+        Aarake Studio
+        <span
+          ref={lineRef}
+          className="absolute bottom-0 left-0 w-full h-px bg-black"
+          style={{ transform: "translateX(-101%)" }}
+        />
+      </span>
+    </a>
+  );
+}
+
 export function SidebarContact({ resetCategory }: { resetCategory: () => void }) {
   const scope = useRef(null);
   const { close, openedFreshRef } = useSidebar();
@@ -86,9 +122,7 @@ export function SidebarContact({ resetCategory }: { resetCategory: () => void })
         <div>
           <p className="contact-text">Credit:</p>
           <p className="font-sans contact-text">
-            <a href="https://aarake.studio" target="_blank">
-              Website by <span className="hover:underline underline-offset-2">Aarake Studio</span>
-            </a>
+            <AarakeLink />
           </p>
         </div>
       </div>
