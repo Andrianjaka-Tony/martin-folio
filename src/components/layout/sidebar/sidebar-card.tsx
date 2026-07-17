@@ -77,7 +77,7 @@ export function SidebarCard({ video }: { video: VideoProject }) {
 // Photo projects live in the same grid: clicking one scrolls the /photography
 // gallery to the project (directly when already there, via ?p=<id> otherwise).
 // Hover = fast hard-cut slideshow of the project's photos (0.5s per photo).
-const SLIDESHOW_INTERVAL_MS = 500;
+const SLIDESHOW_INTERVAL_MS = 250;
 
 export function SidebarPhotoCard({ project }: { project: PhotoProject }) {
   const pathname = usePathname();
