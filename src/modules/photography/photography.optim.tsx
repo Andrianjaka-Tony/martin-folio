@@ -111,19 +111,44 @@ function useCurrentProject(
       if (!projects.some((p) => p.id === id)) return;
       switching.current = true;
       setCurrentProjectId(id); // the indicator animates in parallel
-      const cards = containerRef.current?.querySelectorAll(".image-project-card") ?? [];
-      gsap.to(cards, {
-        opacity: 0,
+
+      // Exit and entrance play SIMULTANEOUSLY: a single list can't animate
+      // both projects, so the visible cards are cloned into a fixed overlay
+      // that plays the exit (mirror of the entrance, y inverted) while the
+      // real list swaps instantly and the new photos rise from the bottom.
+      const cards = Array.from(
+        containerRef.current?.querySelectorAll<HTMLElement>(".image-project-card") ?? [],
+      );
+      const overlay = document.createElement("div");
+      overlay.style.cssText = "position:fixed;inset:0;z-index:5;pointer-events:none;overflow:hidden";
+      const clones: HTMLElement[] = [];
+      for (const card of cards) {
+        const rect = card.getBoundingClientRect();
+        if (rect.right < 0 || rect.left > window.innerWidth) continue; // offscreen
+        const clone = card.cloneNode(true) as HTMLElement;
+        clone.style.position = "fixed";
+        clone.style.left = `${rect.left}px`;
+        clone.style.top = `${rect.top}px`;
+        clone.style.width = `${rect.width}px`;
+        clone.style.height = `${rect.height}px`;
+        clone.style.margin = "0";
+        overlay.appendChild(clone);
+        clones.push(clone);
+      }
+      document.body.appendChild(overlay);
+
+      onSwap(); // reset the scroll position before the new photos mount
+      setCurrentId(id);
+      switching.current = false;
+
+      gsap.to(clones, {
         y: "-100vh",
+        opacity: 0,
         filter: "blur(40px)",
         duration: 1.1,
         stagger,
-        ease: ENTRANCE_EASE,
-        onComplete: () => {
-          onSwap(); // reset the scroll position before the new photos mount
-          setCurrentId(id);
-          switching.current = false;
-        },
+        ease: "power2.in",
+        onComplete: () => overlay.remove(),
       });
     };
     return () => {
