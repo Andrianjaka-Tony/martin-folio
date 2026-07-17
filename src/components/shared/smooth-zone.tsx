@@ -12,15 +12,19 @@ type SmoothZoneProps = {
 
 export function SmoothZone({ id, children, className, options }: SmoothZoneProps) {
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!wrapperRef.current) return;
+    if (!wrapperRef.current || !contentRef.current) return;
 
+    // content must be a separate inner element: Lenis's autoResize observes
+    // it, so the scroll limit follows the grid when it fills in after the
+    // async content.json fetch (wrapper === content froze the limit at 0).
     const lenis = new Lenis({
       duration: 0.8,
       ...options,
       wrapper: wrapperRef.current,
-      content: wrapperRef.current,
+      content: contentRef.current,
     });
 
     let raf: number;
@@ -43,7 +47,7 @@ export function SmoothZone({ id, children, className, options }: SmoothZoneProps
 
   return (
     <div ref={wrapperRef} id={id} className={className}>
-      {children}
+      <div ref={contentRef}>{children}</div>
     </div>
   );
 }
