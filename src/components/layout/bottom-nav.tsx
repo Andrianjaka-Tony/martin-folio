@@ -63,6 +63,12 @@ export function BottomNav() {
     return () => document.removeEventListener("pointerdown", handlePointerDown);
   }, [detailsOpen]);
 
+  // Tell the video players whether the info panel is open: they bring back
+  // the dim veil over the video while it is.
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent("video-info", { detail: detailsOpen }));
+  }, [detailsOpen]);
+
   useEffect(() => {
     if (isLoading) return;
     const delay = loaderWasShown.current ? DELAY_AFTER_LOADER : DELAY_DEFAULT;
