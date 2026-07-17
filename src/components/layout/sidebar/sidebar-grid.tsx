@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useRef } from "react";
+import { usePathname } from "next/navigation";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 
@@ -15,23 +16,27 @@ type Props = {
 };
 export function SidebarGrid({ category }: Props) {
   const ref = useRef(null);
+  const pathname = usePathname();
   const allProjects = useProjects();
   const allPhotoProjects = usePhotoProjects();
 
+  // Contextual grid: photo projects on /photography, video projects elsewhere.
+  const isPhotography = pathname === "/photography";
+
   const projects = useMemo(() => {
+    if (isPhotography) return [];
     const videos = allProjects.filter((p): p is VideoProject => p.type === "video");
     return category === "all"
       ? videos
       : videos.filter((project) => project.categories.includes(category));
-  }, [allProjects, category]);
+  }, [allProjects, category, isPhotography]);
 
-  const photoProjects = useMemo(
-    () =>
-      category === "all"
-        ? allPhotoProjects
-        : allPhotoProjects.filter((project) => project.categories.includes(category)),
-    [allPhotoProjects, category],
-  );
+  const photoProjects = useMemo(() => {
+    if (!isPhotography) return [];
+    return category === "all"
+      ? allPhotoProjects
+      : allPhotoProjects.filter((project) => project.categories.includes(category));
+  }, [allPhotoProjects, category, isPhotography]);
 
   const prevCategory = useRef(category);
 
