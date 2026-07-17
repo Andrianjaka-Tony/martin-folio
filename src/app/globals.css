@@ -19,10 +19,22 @@ h5,
 h6 {
   -webkit-user-select: none;
   user-select: none;
+}
+
+/* Cursors: default everywhere (no text I-beam on labels/paragraphs), pointer
+   forced on every clickable — including div-based buttons (onClick divs must
+   carry the cursor-pointer utility, which wins via !important too). */
+* {
   cursor: default;
 }
 
-a {
+a,
+a *,
+button,
+button *,
+[role="button"],
+summary,
+label {
   cursor: pointer !important;
 }
 
