@@ -80,7 +80,13 @@ function useParallax() {
 // One project at a time: the gallery shows only the current project's photos;
 // the bottom-nav indicator (and sidebar cards) switch projects with an
 // out → swap → entrance transition. Owns the current id + the deep link init.
-function useCurrentProject(containerRef: React.RefObject<HTMLElement | null>, onSwap: () => void) {
+// `stagger` must match the variant's entrance stagger: the exit is the exact
+// mirror (same timing/ease, y inverted upward).
+function useCurrentProject(
+  containerRef: React.RefObject<HTMLElement | null>,
+  stagger: number,
+  onSwap: () => void,
+) {
   const projects = usePhotoProjects();
   const { setCurrentProjectId, scrollToRef } = usePhotoNav();
   const [currentId, setCurrentId] = useState<string | null>(null);
@@ -108,11 +114,11 @@ function useCurrentProject(containerRef: React.RefObject<HTMLElement | null>, on
       const cards = containerRef.current?.querySelectorAll(".image-project-card") ?? [];
       gsap.to(cards, {
         opacity: 0,
-        y: 80,
-        filter: "blur(20px)",
-        duration: 0.45,
-        stagger: 0.02,
-        ease: "power3.in",
+        y: "-100vh",
+        filter: "blur(40px)",
+        duration: 1.1,
+        stagger,
+        ease: ENTRANCE_EASE,
         onComplete: () => {
           onSwap(); // reset the scroll position before the new photos mount
           setCurrentId(id);
@@ -163,7 +169,7 @@ function PhotographyTouch() {
     rafRef.current = requestAnimationFrame(step);
   }, []);
 
-  const { current, currentId } = useCurrentProject(scrollRef, () => {
+  const { current, currentId } = useCurrentProject(scrollRef, 0.04, () => {
     const el = scrollRef.current;
     if (el) el.scrollLeft = 0;
     targetRef.current = 0;
@@ -272,9 +278,16 @@ function PhotographyDesktop() {
   const { cardRefs, imgRefs, apply } = useParallax();
   const lenisRef = useRef<ReturnType<typeof useLenis>>(null);
 
-  const { current, currentId } = useCurrentProject(mainRef, () => {
+  const { current, currentId } = useCurrentProject(mainRef, 0.025, () => {
     lenisRef.current?.scrollTo(0, { immediate: true, force: true });
   });
+
+  // The root Lenis caches its dimensions: after a project swap the content
+  // width changes, and a stale limit leaves the scroll stuck at the end of
+  // the previous (longer) project. Re-measure once the new photos are in.
+  useEffect(() => {
+    lenisRef.current?.resize();
+  }, [currentId]);
 
   // Entrance: replayed for every project swap (cards remount via key).
   useGSAP(
