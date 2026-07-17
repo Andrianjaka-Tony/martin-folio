@@ -55,7 +55,7 @@ export function Navbar() {
       style={{ opacity: 0 }}
       className="fixed z-10 top-0 left-0 py-3 px-4 w-screen flex justify-between text-xs tracking-tight uppercase"
     >
-      <div className="w-44 flex flex-col max-md:w-36">
+      <div id="navbar-logo" className="w-44 flex flex-col max-md:w-36">
         <LogoImage />
         <div className="mt-0 flex items-center justify-between max-md:text-[10px]">
           <span>Director</span>
