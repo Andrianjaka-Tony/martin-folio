@@ -8,7 +8,10 @@ type Props = {
 // component never overflows tight/overflow-hidden containers on mobile.
 export function DelimitedText({ children, className }: Props) {
   return (
-    <p className={`relative w-fit max-w-full px-1.75 py-0.5 ${className}`}>
+    // Asymmetric padding on purpose: uppercase glyphs leave the font's
+    // descender space empty below the baseline, so an equal py reads as more
+    // space at the bottom. leading-none + pt 3 / pb 1 looks balanced.
+    <p className={`relative w-fit max-w-full leading-none px-1.75 pt-0.75 pb-px ${className}`}>
       {children}
       {/* Hairline trick: sub-1px borders get rounded away on some DPR/width
           combos (visible on iPhone Pro models). A 1px border on a double-size
