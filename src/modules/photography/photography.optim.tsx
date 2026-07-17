@@ -148,7 +148,7 @@ function useCurrentProject(
         filter: "blur(40px)",
         duration: 1.1,
         stagger,
-        ease: "power3.out",
+        ease: "power3.inOut",
         onComplete: () => overlay.remove(),
       });
     };
