@@ -7,10 +7,14 @@ type SmoothZoneProps = {
   children: React.ReactNode;
   id?: string;
   className?: string;
+  // Padding must live here, not on the wrapper: mobile Safari doesn't count a
+  // scroll container's own padding-bottom as scrollable area, and Lenis
+  // measures the content element.
+  contentClassName?: string;
   options?: ConstructorParameters<typeof Lenis>[0];
 };
 
-export function SmoothZone({ id, children, className, options }: SmoothZoneProps) {
+export function SmoothZone({ id, children, className, contentClassName, options }: SmoothZoneProps) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
 
@@ -47,7 +51,9 @@ export function SmoothZone({ id, children, className, options }: SmoothZoneProps
 
   return (
     <div ref={wrapperRef} id={id} className={className}>
-      <div ref={contentRef}>{children}</div>
+      <div ref={contentRef} className={contentClassName}>
+        {children}
+      </div>
     </div>
   );
 }
