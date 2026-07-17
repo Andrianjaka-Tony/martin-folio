@@ -28,6 +28,15 @@ export function VideoPlayer({ video, isActive }: Props) {
   const modalSlotRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
+  // The bottom-nav indicator broadcasts whether the project info panel is
+  // open: while it is, the old uniform dim veil comes back over the video.
+  const [infoOpen, setInfoOpen] = useState(false);
+  useEffect(() => {
+    const onInfo = (e: Event) => setInfoOpen(Boolean((e as CustomEvent).detail));
+    window.addEventListener("video-info", onInfo as EventListener);
+    return () => window.removeEventListener("video-info", onInfo as EventListener);
+  }, []);
+
   const { scrollYProgress: progress } = useScroll({
     target: containerRef,
     offset: ["0 1", "1 0"],
@@ -94,7 +103,7 @@ export function VideoPlayer({ video, isActive }: Props) {
     const slot = videoSlotRef.current;
     if (el && slot) {
       el.muted = true;
-      el.className = "absolute w-full h-full object-cover opacity-40";
+      el.className = "absolute w-full h-full object-cover";
       slot.appendChild(el);
     }
     setMobileModalOpen(false);
@@ -129,7 +138,9 @@ export function VideoPlayer({ video, isActive }: Props) {
     el.muted = true;
     el.loop = true;
     el.playsInline = true;
-    el.className = "absolute w-full h-full object-cover opacity-40";
+    // Full opacity: the legibility treatment is the gradient overlay below,
+    // not a dimmed video anymore.
+    el.className = "absolute w-full h-full object-cover";
 
     slot.appendChild(el);
     videoRef.current = el;
@@ -201,6 +212,18 @@ export function VideoPlayer({ video, isActive }: Props) {
       <motion.div className="relative w-full h-full" style={{ y: yTemplate }}>
         <div ref={videoSlotRef} className="absolute inset-0 w-full h-full" />
       </motion.div>
+
+      {/* Legibility gradient (transparent top → black bottom), replacing the
+          old uniform 40% dim; hidden in fullscreen to enjoy the video. */}
+      <div
+        className="pointer-events-none absolute inset-0 bg-linear-to-b from-black/0 via-black/20 to-black/80 transition-opacity duration-500"
+        style={{ opacity: isFullScreen ? 0 : 1 }}
+      />
+      {/* Dim veil, back only while the project info panel is open. */}
+      <div
+        className="pointer-events-none absolute inset-0 bg-black/60 transition-opacity duration-300"
+        style={{ opacity: infoOpen && !isFullScreen ? 1 : 0 }}
+      />
 
       {showController && (
         <VideoController video={video} videoRef={videoRef} onClose={handleControllerClose} />
