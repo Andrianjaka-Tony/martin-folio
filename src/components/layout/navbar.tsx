@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { useLoading } from "@/providers/loading.provider";
 import { usePageTransition } from "@/lib/page-transition";
@@ -15,6 +15,25 @@ const DELAY_DEFAULT = 0.2;
 const TOGGLE_TRAVEL_PX = 10;
 
 type PushFn = (href: string) => void;
+
+// The admin stores the logo as logo.svg OR logo.png (one canonical file at a
+// time). onError alone is unreliable on a static export (the SVG's 404 can
+// fire before React hydrates and attaches the handler), so we also probe the
+// PNG with a HEAD request — if it exists, it IS the canonical logo. nginx
+// serves both logo paths with CORS enabled, so the probe also works in dev.
+function LogoImage() {
+  const [src, setSrc] = useState(() => mediaUrl("/media/images/logo.svg"));
+
+  useEffect(() => {
+    fetch(mediaUrl("/media/images/logo.png"), { method: "HEAD" })
+      .then((res) => {
+        if (res.ok) setSrc(mediaUrl("/media/images/logo.png"));
+      })
+      .catch(() => {});
+  }, []);
+
+  return <img src={src} alt="Martin Rivet" width={186} height={29} className="w-full h-auto" />;
+}
 
 export function Navbar() {
   const { isLoading } = useLoading();
@@ -37,20 +56,7 @@ export function Navbar() {
       className="fixed z-10 top-0 left-0 py-3 px-4 w-screen flex justify-between text-xs tracking-tight uppercase"
     >
       <div className="w-44 flex flex-col max-md:w-36">
-        <img
-          src={mediaUrl("/media/images/logo.svg")}
-          // The admin stores the logo as logo.svg OR logo.png (one at a time):
-          // if the SVG 404s, swap to the PNG.
-          onError={(e) => {
-            const img = e.currentTarget;
-            const png = mediaUrl("/media/images/logo.png");
-            if (img.src !== png) img.src = png;
-          }}
-          alt="Martin Rivet"
-          width={186}
-          height={29}
-          className="w-full h-auto"
-        />
+        <LogoImage />
         <div className="mt-0 flex items-center justify-between max-md:text-[10px]">
           <span>Director</span>
           <span>&</span>
