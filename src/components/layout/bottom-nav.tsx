@@ -154,7 +154,7 @@ export function BottomNav() {
           right. The button lives here but the active VideoPlayer executes the
           toggle — the synchronous CustomEvent keeps the tap's user-activation,
           which iOS requires to unmute. */}
-      <div className="hidden max-md:flex items-center justify-between w-full pb-1">
+      <div className="hidden max-md:flex items-end justify-between w-full pb-1">
         <NavLinks />
         {!isPhotography && (
           <FullScreenIcon
