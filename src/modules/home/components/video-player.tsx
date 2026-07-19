@@ -97,6 +97,17 @@ export function VideoPlayer({ video, isActive }: Props) {
     }
   };
 
+  // Fullscreen toggle relayed from the bottom-nav's mobile button. Latest
+  // closure kept in a ref so the listener never goes stale.
+  const toggleFullScreenRef = useRef(toggleFullScreen);
+  toggleFullScreenRef.current = toggleFullScreen;
+  useEffect(() => {
+    if (!isActive) return;
+    const onToggle = () => toggleFullScreenRef.current();
+    window.addEventListener("toggle-fullscreen", onToggle);
+    return () => window.removeEventListener("toggle-fullscreen", onToggle);
+  }, [isActive]);
+
   // Move the live element back to its background slot before the modal unmounts.
   const closeMobileModal = () => {
     const el = videoRef.current;
@@ -229,9 +240,11 @@ export function VideoPlayer({ video, isActive }: Props) {
         <VideoController video={video} videoRef={videoRef} onClose={handleControllerClose} />
       )}
 
+      {/* Mobile: the fullscreen button lives in the bottom-nav's top line
+          (see bottom-nav.tsx), which dispatches "toggle-fullscreen". */}
       <div
         id={`${video.id}-fs-icon`}
-        className="absolute bottom-3 left-4 tracking-tight uppercase text-2xl max-md:left-1/2 max-md:-translate-x-1/2 max-md:bottom-56"
+        className="absolute bottom-3 left-4 tracking-tight uppercase text-2xl max-md:hidden"
       >
         <FullScreenIcon onClick={toggleFullScreen} className="h-6 w-6 cursor-pointer!" />
       </div>
