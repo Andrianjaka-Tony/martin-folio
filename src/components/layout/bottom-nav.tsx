@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import { DelimitedText } from "@/components/shared/delimited-text";
+import { FullScreenIcon } from "@/components/icons/full-screen.icon";
 import { VideoProjectDetails } from "@/components/layout/video-project-details";
 import { PhotoIndicator } from "@/components/layout/photo-indicator";
 import { NavLinks } from "@/components/layout/navbar";
@@ -149,7 +150,19 @@ export function BottomNav() {
       style={{ opacity: 0 }}
       className="fixed z-10 bottom-2.5 right-4 w-fit h-20 flex gap-1 items-center text-xs tracking-tight uppercase max-md:left-2 max-md:right-2 max-md:bottom-2 max-md:w-auto max-md:h-auto max-md:flex-col max-md:items-stretch"
     >
-      <NavLinks className="hidden max-md:flex justify-center w-full pb-1" />
+      {/* Mobile top line: nav links on the left, fullscreen (home only) on the
+          right. The button lives here but the active VideoPlayer executes the
+          toggle — the synchronous CustomEvent keeps the tap's user-activation,
+          which iOS requires to unmute. */}
+      <div className="hidden max-md:flex items-center justify-between w-full pb-1">
+        <NavLinks />
+        {!isPhotography && (
+          <FullScreenIcon
+            onClick={() => window.dispatchEvent(new CustomEvent("toggle-fullscreen"))}
+            className="h-6 w-6 cursor-pointer!"
+          />
+        )}
+      </div>
 
       {isPhotography ? (
         <PhotoIndicator />
