@@ -12,7 +12,7 @@ export function DelimitedText({ children, className }: Props) {
     // descender space empty below the baseline, so an equal py reads as more
     // space at the bottom. leading-none + pt 3 / pb 1 looks balanced.
     <p className={`relative w-fit max-w-full leading-none px-1 py-0.75 ${className}`}>
-      <div className="-translate-x-[0.12px] md:translate-x-[0.1px] translate-y-[0.7px]">
+      <div className="-translate-x-[0.12px] md:-translate-x-[-0.15px] translate-y-[0.7px]">
         {children}
       </div>
       {/* Hairline trick: sub-1px borders get rounded away on some DPR/width
