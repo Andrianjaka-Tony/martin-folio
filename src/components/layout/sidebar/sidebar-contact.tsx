@@ -32,10 +32,9 @@ function AarakeLink() {
       rel="noreferrer"
       onMouseEnter={enter}
       onMouseLeave={leave}
+      className="flex gap-1"
     >
       Website by{" "}
-      {/* baseline align (no align-bottom) so it sits level with "Website by";
-          pb-0.5 leaves room for the underline like the category links. */}
       <span className="relative inline-block pb-0.5 overflow-x-hidden">
         Aarake Studio
         <span
