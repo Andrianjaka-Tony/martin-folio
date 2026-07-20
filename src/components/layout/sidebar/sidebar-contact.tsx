@@ -74,7 +74,7 @@ export function SidebarContact({ resetCategory }: { resetCategory: () => void })
   return (
     <div
       ref={scope}
-      className="md:pb-16 h-full w-full flex flex-col justify-start gap-16 max-md:gap-6 max-md:-mt-1 text-lg max-md:text-sm tracking-tighter leading-tight"
+      className="md:pb-16 h-full w-full flex flex-col justify-start gap-16 max-md:gap-12 max-md:-mt-1 text-lg max-md:text-sm tracking-tighter leading-tight"
     >
       <X
         onClick={() => close(resetCategory)}
