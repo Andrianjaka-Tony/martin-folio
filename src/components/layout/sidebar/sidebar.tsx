@@ -83,23 +83,35 @@ export function Sidebar() {
             : {}),
         }}
       >
-        <SmoothZone
-          id="sidebar-content"
-          className="h-full w-full overflow-y-scroll"
-          contentClassName="py-3 px-3 md:py-3.5 md:px-5 pb-30 md:pb-30"
-        >
+        <div id="sidebar-content" className="h-full w-full">
           {view === "projects" && (
-            <>
-              <SidebarLinks
-                category={currentCategory}
-                changeCategory={changeCategory}
-                resetCategory={resetCategory}
-              />
-              <SidebarGrid category={currentCategory} />
-            </>
+            // Category links stay fixed at the top; only the grid scrolls, so
+            // the filters remain reachable however far the grid is scrolled.
+            <div className="flex flex-col h-full">
+              <div className="shrink-0 px-3 pt-3 md:px-5 md:pt-3.5">
+                <SidebarLinks
+                  category={currentCategory}
+                  changeCategory={changeCategory}
+                  resetCategory={resetCategory}
+                />
+              </div>
+              <SmoothZone
+                className="flex-1 min-h-0 w-full overflow-y-scroll"
+                contentClassName="px-3 pb-30 md:px-5"
+              >
+                <SidebarGrid category={currentCategory} />
+              </SmoothZone>
+            </div>
           )}
-          {view === "contact" && <SidebarContact resetCategory={resetCategory} />}
-        </SmoothZone>
+          {view === "contact" && (
+            <SmoothZone
+              className="h-full w-full overflow-y-scroll"
+              contentClassName="py-3 px-3 md:py-3.5 md:px-5 pb-30"
+            >
+              <SidebarContact resetCategory={resetCategory} />
+            </SmoothZone>
+          )}
+        </div>
         <SidebarFooter view={view} setView={setView} />
       </div>
     </aside>
