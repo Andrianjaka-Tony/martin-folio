@@ -34,7 +34,9 @@ function AarakeLink() {
       onMouseLeave={leave}
     >
       Website by{" "}
-      <span className="relative inline-block pb-0.5 overflow-x-hidden align-bottom">
+      {/* baseline align (no align-bottom) so it sits level with "Website by";
+          pb-0.5 leaves room for the underline like the category links. */}
+      <span className="relative inline-block pb-0.5 overflow-x-hidden">
         Aarake Studio
         <span
           ref={lineRef}
@@ -67,6 +69,14 @@ export function SidebarContact({ resetCategory }: { resetCategory: () => void })
           text.revert();
         },
       });
+      // The credit line holds the interactive AarakeLink — never split it
+      // (SplitText clones the DOM and breaks React's ref/handlers on the
+      // link). Fade it as a whole element instead.
+      gsap.fromTo(
+        ".contact-credit",
+        { opacity: 0 },
+        { opacity: 1, ease: "power3.out", duration: 0.8, delay },
+      );
     },
     { scope },
   );
@@ -121,7 +131,7 @@ export function SidebarContact({ resetCategory }: { resetCategory: () => void })
       <div>
         <div>
           <p className="contact-text">Credit:</p>
-          <p className="font-sans contact-text">
+          <p className="font-sans contact-credit">
             <AarakeLink />
           </p>
         </div>
