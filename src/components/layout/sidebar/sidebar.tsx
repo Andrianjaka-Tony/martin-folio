@@ -88,7 +88,7 @@ export function Sidebar() {
             // Category links stay fixed at the top; only the grid scrolls, so
             // the filters remain reachable however far the grid is scrolled.
             <div className="flex flex-col h-full">
-              <div className="shrink-0 px-3 pt-3 md:px-5 md:pt-3.5">
+              <div className="shrink-0 px-3 pt-3 pb-2 md:px-5 md:pt-3.5 md:pb-2.5">
                 <SidebarLinks
                   category={currentCategory}
                   changeCategory={changeCategory}

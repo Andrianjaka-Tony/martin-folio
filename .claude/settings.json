@@ -158,7 +158,18 @@
       "Bash(pbcopy)",
       "Bash(ssh -i ~/.ssh/martin_folio ubuntu@2.24.13.213 'pm2 list | grep martin-admin')",
       "Bash(awk -F'│' '{print \"admin uptime:\", $8}')",
-      "Bash(curl -s \"https://api.github.com/repos/Andrianjaka-Tony/martin-folio/actions/runs?per_page=1\")"
+      "Bash(curl -s \"https://api.github.com/repos/Andrianjaka-Tony/martin-folio/actions/runs?per_page=1\")",
+      "Read(//Users/mac/Downloads/**)",
+      "Read(//Users/mac/Desktop//**)",
+      "Bash(grep -iE \"\\\\.\\(png|jpg|jpeg\\)$\")",
+      "Bash(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 ~/Downloads/icon.jpeg)",
+      "Bash(ffmpeg -y -v error -i ~/Downloads/icon.jpeg -vf \"crop=900:900:150:0,scale=512:512\" -frames:v 1 -update 1 src/app/icon.png)",
+      "Bash(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 src/app/icon.png)",
+      "Bash(ffmpeg -y -v error -i ~/Downloads/icon.jpeg -vf \"crop=900:900:150:0,scale=512:512\" -frames:v 1 -update 1 /Users/mac/Documents/projects/martin-admin/src/app/icon.png)",
+      "Bash(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 /Users/mac/Documents/projects/martin-admin/src/app/icon.png)",
+      "Bash(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 ~/Downloads/photo-vert-uni.jpg)",
+      "Bash(ffmpeg -y -v error -i ~/Downloads/photo-vert-uni.jpg -vf \"crop=212:212:0:32,scale=512:512,format=rgba,geq=r='r\\(X,Y\\)':g='g\\(X,Y\\)':b='b\\(X,Y\\)':a='if\\(lte\\(hypot\\(X-255.5,Y-255.5\\),255.5\\),255,0\\)'\" -frames:v 1 -update 1 src/app/icon.png)",
+      "Bash(ffprobe -v error -select_streams v:0 -show_entries \"stream=width,height,pix_fmt\" -of csv=p=0 src/app/icon.png)"
     ],
     "additionalDirectories": [
       "/tmp/pptr",
