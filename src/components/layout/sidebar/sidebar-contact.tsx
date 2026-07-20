@@ -58,7 +58,7 @@ export function SidebarContact({ resetCategory }: { resetCategory: () => void })
       const delay = openedFreshRef.current ? 0.6 : 0.15;
       const text = new SplitText(".contact-text", { type: "lines" });
       gsap.set(text.lines, { opacity: 0 });
-      gsap.to(text.lines, {
+      gsap.to([...text.lines, ".contact-credit"], {
         opacity: 1,
         ease: "power3.out",
         duration: 0.8,
@@ -71,11 +71,11 @@ export function SidebarContact({ resetCategory }: { resetCategory: () => void })
       // The credit line holds the interactive AarakeLink — never split it
       // (SplitText clones the DOM and breaks React's ref/handlers on the
       // link). Fade it as a whole element instead.
-      gsap.fromTo(
-        ".contact-credit",
-        { opacity: 0 },
-        { opacity: 1, ease: "power3.out", duration: 0.8, delay },
-      );
+      // gsap.fromTo(
+      //   ".contact-credit",
+      //   { opacity: 0 },
+      //   { opacity: 1, ease: "power3.out", duration: 0.8, delay },
+      // );
     },
     { scope },
   );
@@ -130,7 +130,7 @@ export function SidebarContact({ resetCategory }: { resetCategory: () => void })
       <div>
         <div>
           <p className="contact-text">Credit:</p>
-          <p className="font-sans contact-credit">
+          <p className="font-sans contact-credit opacity-0">
             <AarakeLink />
           </p>
         </div>
