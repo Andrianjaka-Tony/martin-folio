@@ -20,18 +20,20 @@ export function Sidebar() {
   const isMobile = useIsMobile();
   const [topOffset, setTopOffset] = useState(0);
 
-  // Mobile: the modal starts right below the navbar's logo block (wordmark +
-  // "Director & Photographer"), which stays visible above it. offsetHeight
-  // (not rects) so the navbar's entrance transform can't skew the measure;
-  // + 16px of breathing room. Height derives from 100dvh.
+  // Mobile: the modal starts right below the navbar (which stays visible
+  // above it) + 16px. Measure #navbar itself, not the logo block inside it —
+  // the nav's own py-3 padding must count too, or the modal sits ~24px too
+  // high. offsetHeight (not rects) so the navbar's entrance transform can't
+  // skew the measure. Height derives from 100dvh, so it self-adjusts to the
+  // real viewport (Safari's toolbar, etc).
   useEffect(() => {
     if (!isMobile) {
       setTopOffset(0);
       return;
     }
     const measure = () => {
-      const logo = document.getElementById("navbar-logo");
-      setTopOffset(logo ? logo.offsetHeight + 16 : 0);
+      const navbar = document.getElementById("navbar");
+      setTopOffset(navbar ? navbar.offsetHeight + 16 : 0);
     };
     measure();
     window.addEventListener("resize", measure);
