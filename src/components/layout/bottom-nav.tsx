@@ -103,7 +103,7 @@ export function BottomNav() {
 
   // Runs after React updates the DOM with the new displayedVideo — safe to reset transforms here
   useLayoutEffect(() => {
-    gsap.set(outgoingTextRef.current, { y: 0 });
+    gsap.set(outgoingTextRef.current, { y: 0, opacity: 1 });
     gsap.set(outgoingImgRef.current, { clearProps: "clipPath" });
   }, [displayedVideo]);
 
@@ -119,8 +119,8 @@ export function BottomNav() {
     );
     gsap.fromTo(
       outgoingTextRef.current,
-      { y: "0%" },
-      { y: outgoingTextY, duration: 0.6, delay: 0.2, ease: "power3.inOut" },
+      { y: "0%", opacity: 1 },
+      { y: outgoingTextY, opacity: 0, duration: 0.6, delay: 0.2, ease: "power3.inOut" },
     );
     gsap.fromTo(
       incomingImgRef.current,
@@ -129,9 +129,10 @@ export function BottomNav() {
     );
     gsap.fromTo(
       incomingTextRef.current,
-      { y: incomingTextY },
+      { y: incomingTextY, opacity: 0 },
       {
         y: "0%",
+        opacity: 1,
         duration: 0.6,
         delay: 0.2,
         ease: "power3.inOut",
