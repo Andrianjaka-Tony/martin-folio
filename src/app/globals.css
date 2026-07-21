@@ -5,6 +5,12 @@
   src: url("../font/ABCDiatypeMono-Medium-Trial.otf");
 }
 
+@font-face {
+  font-family: "Open Sauce Sans";
+  src: url("../fonts/OpenSauceSans-Medium.ttf");
+  font-weight: 500;
+}
+
 ::-webkit-scrollbar {
   display: none;
 }
