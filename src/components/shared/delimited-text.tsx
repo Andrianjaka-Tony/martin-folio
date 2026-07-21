@@ -1,20 +1,55 @@
-import React, { ReactNode } from "react";
+"use client";
+
+import { ReactNode, useLayoutEffect, useRef } from "react";
 
 type Props = {
   children?: ReactNode;
   className?: string;
 };
-// The corner brackets live inside the element's box (via padding) so the
-// component never overflows tight/overflow-hidden containers on mobile.
+
+// Corner brackets sit at the box edges. With centered text that wraps onto
+// several non-full lines, a plain `w-fit + max-width` box stays as wide as the
+// max-width while the lines are narrower — leaving big gaps between the text
+// and the corners. There's no pure-CSS way to shrink a centered multi-line
+// box to its widest line, so we measure the rendered line boxes (via a Range,
+// which yields one rect per line) and pin the width to the widest one. The
+// corners then hug the text whether it's one line or two.
 export function DelimitedText({ children, className }: Props) {
+  const boxRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLSpanElement>(null);
+
+  useLayoutEffect(() => {
+    const box = boxRef.current;
+    const content = contentRef.current;
+    if (!box || !content) return;
+
+    const measure = () => {
+      // Clear our pin so max-width governs the natural wrapping again.
+      box.style.width = "";
+      const range = document.createRange();
+      range.selectNodeContents(content);
+      let widest = 0;
+      for (const rect of range.getClientRects()) widest = Math.max(widest, rect.width);
+      range.detach();
+      if (!widest) return;
+      const cs = getComputedStyle(box);
+      const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+      const next = `${Math.ceil(widest) + padX}px`;
+      if (box.style.width !== next) box.style.width = next;
+    };
+
+    measure();
+    window.addEventListener("resize", measure);
+    // Re-measure once the web font swaps in (glyph widths change).
+    document.fonts?.ready.then(measure).catch(() => {});
+    return () => window.removeEventListener("resize", measure);
+  }, [children]);
+
   return (
-    // Asymmetric padding on purpose: uppercase glyphs leave the font's
-    // descender space empty below the baseline, so an equal py reads as more
-    // space at the bottom. leading-none + pt 3 / pb 1 looks balanced.
-    <p className={`relative w-fit max-w-full leading-none px-1 py-0.75 ${className}`}>
-      <div className="-translate-x-[0.12px] md:-translate-x-[-0.15px] translate-y-[0.7px]">
+    <div className={`relative w-fit max-w-full leading-none px-1 py-0.75 ${className ?? ""}`} ref={boxRef}>
+      <span ref={contentRef} className="block translate-y-[0.7px]">
         {children}
-      </div>
+      </span>
       {/* Hairline trick: sub-1px borders get rounded away on some DPR/width
           combos (visible on iPhone Pro models). A 1px border on a double-size
           span scaled down 50% renders the same half-pixel line reliably. */}
@@ -22,6 +57,6 @@ export function DelimitedText({ children, className }: Props) {
       <span className="absolute bottom-0 left-0 h-2 w-3 border-b border-l border-inherit scale-50 origin-bottom-left" />
       <span className="absolute top-0 right-0 h-2 w-3 border-t border-r border-inherit scale-50 origin-top-right" />
       <span className="absolute bottom-0 right-0 h-2 w-3 border-b border-r border-inherit scale-50 origin-bottom-right" />
-    </p>
+    </div>
   );
 }
