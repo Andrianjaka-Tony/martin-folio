@@ -173,45 +173,49 @@ export function BottomNav() {
           className="group relative h-full w-fit max-md:w-full max-md:h-20"
         >
           {displayedVideo && (
-          <>
-            <VideoProjectDetails details={displayedVideo.details} open={detailsOpen} />
-            <div
-              id="video-indicator"
-              onClick={() => setDetailsOpen((prev) => !prev)}
-              className="w-fit bg-white/10 p-2 h-full flex items-center backgrop-blured cursor-pointer! transition-colors duration-200 group-hover:bg-white/20 max-md:w-full"
-            >
-              <div className="relative h-full" style={{ aspectRatio: "1.5" }}>
-                <img
-                  ref={outgoingImgRef}
-                  className="h-full w-full object-cover"
-                  src={mediaUrl(displayedVideo.placeholder)}
-                  alt={displayedVideo.title}
-                />
-                {nextVideo && (
+            <>
+              <VideoProjectDetails details={displayedVideo.details} open={detailsOpen} />
+              <div
+                id="video-indicator"
+                onClick={() => setDetailsOpen((prev) => !prev)}
+                className="w-fit bg-white/10 p-2 h-full flex items-center backgrop-blured cursor-pointer! transition-colors duration-200 group-hover:bg-white/20 max-md:w-full"
+              >
+                <div className="relative h-full" style={{ aspectRatio: "1.5" }}>
                   <img
-                    ref={incomingImgRef}
-                    className="absolute inset-0 h-full w-full object-cover"
-                    src={mediaUrl(nextVideo.placeholder)}
-                    alt={nextVideo.title}
+                    ref={outgoingImgRef}
+                    className="h-full w-full object-cover"
+                    src={mediaUrl(displayedVideo.placeholder)}
+                    alt={displayedVideo.title}
                   />
-                )}
-              </div>
-
-              <div className="w-48 flex items-center justify-center overflow-hidden relative max-md:w-auto max-md:flex-1">
-                <div ref={outgoingTextRef}>
-                  <DelimitedText className="cursor-pointer!">{displayedVideo.title}</DelimitedText>
+                  {nextVideo && (
+                    <img
+                      ref={incomingImgRef}
+                      className="absolute inset-0 h-full w-full object-cover"
+                      src={mediaUrl(nextVideo.placeholder)}
+                      alt={nextVideo.title}
+                    />
+                  )}
                 </div>
-                {nextVideo && (
-                  <div
-                    ref={incomingTextRef}
-                    className="absolute inset-0 flex items-center justify-center"
-                  >
-                    <DelimitedText className="cursor-pointer!">{nextVideo.title}</DelimitedText>
+
+                <div className="w-48 flex items-center justify-center overflow-hidden relative max-md:w-auto max-md:flex-1">
+                  <div ref={outgoingTextRef} className="max-w-60 md:max-w-40">
+                    <DelimitedText className="cursor-pointer! text-center">
+                      {displayedVideo.title}
+                    </DelimitedText>
                   </div>
-                )}
+                  {nextVideo && (
+                    <div
+                      ref={incomingTextRef}
+                      className="max-w-60 md:max-w-40 absolute inset-0 flex items-center justify-center"
+                    >
+                      <DelimitedText className="cursor-pointer! text-center">
+                        {nextVideo.title}
+                      </DelimitedText>
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
-          </>
+            </>
           )}
         </div>
       )}
