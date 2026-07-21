@@ -197,20 +197,32 @@ export function BottomNav() {
                   )}
                 </div>
 
-                <div className="w-48 flex items-center justify-center overflow-hidden relative max-md:w-auto max-md:flex-1">
-                  <div ref={outgoingTextRef} className="max-w-60 md:max-w-40">
-                    <DelimitedText className="cursor-pointer! text-center">
-                      {displayedVideo.title}
-                    </DelimitedText>
+                {/* Both title layers are absolute, full-size and flex-centered
+                    so they stay centered whatever their measured width (no
+                    left-then-recenter glitch), and the container keeps the
+                    indicator's full height via self-stretch — so a 2-line
+                    title isn't clipped by a box sized for a 1-line one. */}
+                <div className="w-48 self-stretch relative overflow-hidden max-md:w-auto max-md:flex-1">
+                  <div
+                    ref={outgoingTextRef}
+                    className="absolute inset-0 flex items-center justify-center"
+                  >
+                    <div className="max-w-60 md:max-w-40">
+                      <DelimitedText className="cursor-pointer! text-center">
+                        {displayedVideo.title}
+                      </DelimitedText>
+                    </div>
                   </div>
                   {nextVideo && (
                     <div
                       ref={incomingTextRef}
-                      className="max-w-60 md:max-w-40 absolute inset-0 flex items-center justify-center"
+                      className="absolute inset-0 flex items-center justify-center"
                     >
-                      <DelimitedText className="cursor-pointer! text-center">
-                        {nextVideo.title}
-                      </DelimitedText>
+                      <div className="max-w-60 md:max-w-40">
+                        <DelimitedText className="cursor-pointer! text-center">
+                          {nextVideo.title}
+                        </DelimitedText>
+                      </div>
                     </div>
                   )}
                 </div>
