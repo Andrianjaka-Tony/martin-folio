@@ -35,7 +35,10 @@ function AarakeLink() {
       className="flex gap-1"
     >
       Website by{" "}
-      <span className="relative inline-block pb-0.5 overflow-x-hidden">
+      {/* pr-0.5: overflow-x-hidden (needed to clip the sliding underline) also
+          clips the last glyph's right side bearing — a hair of padding keeps
+          the "o" of Studio from being cut. */}
+      <span className="relative inline-block pb-0.5 pr-0.5 overflow-x-hidden">
         Aarake Studio
         <span
           ref={lineRef}
