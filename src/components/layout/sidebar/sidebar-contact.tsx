@@ -109,11 +109,11 @@ export function SidebarContact({ resetCategory }: { resetCategory: () => void })
       <div className="grid grid-cols-2 gap-8">
         <div>
           <p className="contact-text">Mail:</p>
-          <p className="font-sans contact-text">martin.rivet@gmail.com</p>
+          <p className="font-sans contact-text">martinrivet@outlook.fr</p>
         </div>
         <div>
           <p className="contact-text">Tel:</p>
-          <p className="font-sans contact-text">+33 6 26 25 35 21</p>
+          <p className="font-sans contact-text">+33 6 42 20 18 70</p>
         </div>
       </div>
 
