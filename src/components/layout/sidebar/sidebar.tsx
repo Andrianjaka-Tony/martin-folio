@@ -19,6 +19,13 @@ export function Sidebar() {
   const [currentCategory, setCurrentCategory] = useState<SidebarCategory>("all");
   const isMobile = useIsMobile();
   const [topOffset, setTopOffset] = useState(0);
+  const [scrollReset, setScrollReset] = useState(0);
+
+  // On close, snap the grid scroll back to the top for the next open (the
+  // modal is only clipped away, never unmounted, so scroll persists otherwise).
+  useEffect(() => {
+    if (!isOpened) setScrollReset((n) => n + 1);
+  }, [isOpened]);
 
   // Mobile: the modal starts right below the navbar (which stays visible
   // above it) + 16px. Measure #navbar itself, not the logo block inside it —
@@ -98,6 +105,7 @@ export function Sidebar() {
               <SmoothZone
                 className="flex-1 min-h-0 w-full overflow-y-scroll"
                 contentClassName="px-3 pb-30 md:px-5"
+                resetSignal={scrollReset}
               >
                 <SidebarGrid category={currentCategory} />
               </SmoothZone>
