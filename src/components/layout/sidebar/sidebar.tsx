@@ -21,12 +21,6 @@ export function Sidebar() {
   const [topOffset, setTopOffset] = useState(0);
   const [scrollReset, setScrollReset] = useState(0);
 
-  // On close, snap the grid scroll back to the top for the next open (the
-  // modal is only clipped away, never unmounted, so scroll persists otherwise).
-  useEffect(() => {
-    if (!isOpened) setScrollReset((n) => n + 1);
-  }, [isOpened]);
-
   // Mobile: the modal starts right below the navbar (which stays visible
   // above it) + 16px. Measure #navbar itself, not the logo block inside it —
   // the nav's own py-3 padding must count too, or the modal sits ~24px too
@@ -47,7 +41,13 @@ export function Sidebar() {
     return () => window.removeEventListener("resize", measure);
   }, [isMobile]);
 
-  const resetCategory = () => setCurrentCategory("all");
+  // Passed as close()'s onComplete, so it runs AFTER the close animation:
+  // resets the category to "all" and snaps the grid scroll back to the top
+  // (doing it at close-start caused a visible jump during the fade-out).
+  const resetCategory = () => {
+    setCurrentCategory("all");
+    setScrollReset((n) => n + 1);
+  };
 
   // Close on Escape while open.
   useEffect(() => {
