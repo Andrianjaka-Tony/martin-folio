@@ -50,7 +50,7 @@ export function VideoController({ video, videoRef, onClose, touch = false }: Pro
 
   const scheduleHide = () => {
     if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
-    hideTimerRef.current = setTimeout(hideOverlay, 2000);
+    hideTimerRef.current = setTimeout(hideOverlay, 1000);
   };
 
   const showOverlay = () => {

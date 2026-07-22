@@ -175,7 +175,18 @@
       "Bash(node -e \"const p=require\\('./package.json'\\); console.log\\('react:', p.dependencies.react\\); console.log\\('three:', p.dependencies.three\\); console.log\\('fiber:', p.dependencies['@react-three/fiber']\\);\")",
       "Bash(xargs -I{} sh -c 'echo \"{}: $\\(wc -c < {} | tr -d \" \"\\) bytes\"')",
       "Bash(cp .claude/settings.json /tmp/settings-backup.json)",
-      "Bash(cp /tmp/settings-backup.json .claude/settings.json)"
+      "Bash(cp /tmp/settings-backup.json .claude/settings.json)",
+      "Bash(scp -i ~/.ssh/martin_folio ubuntu@2.24.13.213:/var/www/media/content.db /private/tmp/claude-501/-Users-mac-Documents-projects-martin-folio/3d95f8ea-84a7-4e27-885a-38760ebe99e0/scratchpad/content-prod-copy.db)",
+      "Bash(cp /private/tmp/claude-501/-Users-mac-Documents-projects-martin-folio/3d95f8ea-84a7-4e27-885a-38760ebe99e0/scratchpad/test-migration.js /Users/mac/Documents/projects/martin-admin/_test-migration.js)",
+      "Bash(node _test-migration.js /private/tmp/claude-501/-Users-mac-Documents-projects-martin-folio/3d95f8ea-84a7-4e27-885a-38760ebe99e0/scratchpad/content-prod-copy.db)",
+      "Bash(rm -f _test-migration.js)",
+      "Bash(ssh -i ~/.ssh/martin_folio ubuntu@2.24.13.213 'cd /var/www/martin-admin && rm -rf node_modules && export NEXT_PUBLIC_SITE_ORIGIN=https://martinrivet.com && npm ci 2>&1 | tail -3 && npm run build 2>&1 | tail -4')",
+      "Bash(ssh -i ~/.ssh/martin_folio ubuntu@2.24.13.213 'cd /var/www/martin-admin && cp -r .next/static .next/standalone/.next/static && cp -r public .next/standalone/public && pm2 restart martin-admin --update-env && pm2 save 2>&1 | tail -2')",
+      "Bash(curl -sI --max-time 15 https://admin.martinrivet.com/)",
+      "Bash(ssh -i ~/.ssh/martin_folio ubuntu@2.24.13.213 'cd /var/www/martin-admin && node -e \"const D=require\\(\\\\\"better-sqlite3\\\\\"\\); const db=new D\\(process.env.CONTENT_DB||\\\\\"/var/www/media/content.db\\\\\"\\); console.log\\(\\\\\"cols:\\\\\", db.prepare\\(\\\\\"SELECT name FROM pragma_table_info\\(\\\\x27categories\\\\x27\\)\\\\\"\\).all\\(\\).map\\(r=>r.name\\).join\\(\\\\\",\\\\\"\\)\\);\" 2>&1 | tail -2')",
+      "Bash(ssh -i ~/.ssh/martin_folio ubuntu@2.24.13.213 'grep -i content_db /var/www/martin-admin/.env 2>/dev/null || echo \"pas de CONTENT_DB \\(défaut ./data/content.db\\)\"')",
+      "Bash(ssh -i ~/.ssh/martin_folio ubuntu@2.24.13.213 'cd /var/www/martin-admin && node -e \"const D=require\\(\\\\\"better-sqlite3\\\\\"\\); const db=new D\\(\\\\\"/var/www/media/content.db\\\\\"\\); console.log\\(\\\\\"cols:\\\\\", db.prepare\\(\\\\\"SELECT name FROM pragma_table_info\\(\\\\x27categories\\\\x27\\)\\\\\"\\).all\\(\\).map\\(r=>r.name\\).join\\(\\\\\",\\\\\"\\)\\); console.log\\(\\\\\"video:\\\\\", db.prepare\\(\\\\\"SELECT name FROM categories WHERE kind=\\\\x27video\\\\x27 ORDER BY position\\\\\"\\).all\\(\\).map\\(r=>r.name\\).join\\(\\\\\", \\\\\"\\)\\); console.log\\(\\\\\"photo:\\\\\", db.prepare\\(\\\\\"SELECT name FROM categories WHERE kind=\\\\x27photo\\\\x27 ORDER BY position\\\\\"\\).all\\(\\).map\\(r=>r.name\\).join\\(\\\\\", \\\\\"\\)\\);\"')",
+      "Bash(node -e \"let s=\\\\\"\\\\\";process.stdin.on\\(\\\\\"data\\\\\",d=>s+=d\\).on\\(\\\\\"end\\\\\",\\(\\)=>{const j=JSON.parse\\(s\\);console.log\\(\\\\\"categories:\\\\\",JSON.stringify\\(j.categories\\)\\);console.log\\(\\\\\"videoCategories:\\\\\",JSON.stringify\\(j.videoCategories\\)\\);console.log\\(\\\\\"photoCategories:\\\\\",JSON.stringify\\(j.photoCategories\\)\\);}\\)\")"
     ],
     "additionalDirectories": [
       "/tmp/pptr",
