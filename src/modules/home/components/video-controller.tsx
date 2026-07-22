@@ -224,7 +224,9 @@ export function VideoController({ video, videoRef, onClose, autoHide = true }: P
       gsap.to(el, { volume: 0, duration: 0.5, ease: "power3.inOut" });
     }
     stopFullScreen();
-    gsap.to(el, { opacity: 0.4, duration: 0.5, ease: "power3.inOut" });
+    // Back to full opacity — legibility is handled by the gradient overlay
+    // now, not a dimmed background video (0.4 was a leftover from that design).
+    gsap.to(el, { opacity: 1, duration: 0.5, ease: "power3.inOut" });
     gsap.to(wrapperRef.current, {
       opacity: 0,
       duration: 0.5,
