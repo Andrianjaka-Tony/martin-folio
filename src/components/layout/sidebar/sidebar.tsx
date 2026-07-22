@@ -15,11 +15,18 @@ export type View = "projects" | "contact";
 export function Sidebar() {
   const ref = useRef(null);
 
-  const { isOpened, view, setView, close } = useSidebar();
+  const { isOpened, view, setView, close, closeResetRef } = useSidebar();
   const [currentCategory, setCurrentCategory] = useState<SidebarCategory>("all");
   const isMobile = useIsMobile();
   const [topOffset, setTopOffset] = useState(0);
   const [scrollReset, setScrollReset] = useState(0);
+
+  // Runs after every close animation (any trigger — X, Escape, overlay, or a
+  // project click): back to "all" and scroll the grid to the top.
+  closeResetRef.current = () => {
+    setCurrentCategory("all");
+    setScrollReset((n) => n + 1);
+  };
 
   // Mobile: the modal starts right below the navbar (which stays visible
   // above it) + 16px. Measure #navbar itself, not the logo block inside it —
@@ -41,13 +48,10 @@ export function Sidebar() {
     return () => window.removeEventListener("resize", measure);
   }, [isMobile]);
 
-  // Passed as close()'s onComplete, so it runs AFTER the close animation:
-  // resets the category to "all" and snaps the grid scroll back to the top
-  // (doing it at close-start caused a visible jump during the fade-out).
-  const resetCategory = () => {
-    setCurrentCategory("all");
-    setScrollReset((n) => n + 1);
-  };
+  // Category reset for the explicit-close paths' onComplete. The scroll reset
+  // (and this same category reset) also runs via closeResetRef on every close,
+  // so programmatic closes (project click) are covered too.
+  const resetCategory = () => setCurrentCategory("all");
 
   // Close on Escape while open.
   useEffect(() => {

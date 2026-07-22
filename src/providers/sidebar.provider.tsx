@@ -14,6 +14,10 @@ type SidebarContextType = {
   // (vs. switching view while already open) — used to delay the contact reveal
   // until after the open animation, so the text stagger isn't masked by it.
   openedFreshRef: React.RefObject<boolean>;
+  // Runs after EVERY close animation, whatever triggered it (X, Escape,
+  // overlay, or a project click). The Sidebar registers its category + scroll
+  // reset here so it fires even on programmatic closes that pass no onComplete.
+  closeResetRef: React.RefObject<() => void>;
 };
 
 const sidebarContextDefaultValue: SidebarContextType = {
@@ -23,6 +27,7 @@ const sidebarContextDefaultValue: SidebarContextType = {
   open: () => {},
   close: () => {},
   openedFreshRef: { current: false },
+  closeResetRef: { current: () => {} },
 };
 
 export const SidebarContext = createContext<SidebarContextType>(sidebarContextDefaultValue);
@@ -31,6 +36,7 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
   const [isOpened, setIsOpened] = useState(false);
   const [view, setView] = useState<View>("projects");
   const openedFreshRef = useRef(false);
+  const closeResetRef = useRef<() => void>(() => {});
 
   const open = (targetView: View = "projects") => {
     openedFreshRef.current = true;
@@ -47,13 +53,14 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
     setIsOpened(false);
     animateOutSidebar(() => {
       setView("projects");
+      closeResetRef.current();
       onComplete?.();
     });
   };
 
   return (
     <SidebarContext.Provider
-      value={{ isOpened, view, setView: changeView, open, close, openedFreshRef }}
+      value={{ isOpened, view, setView: changeView, open, close, openedFreshRef, closeResetRef }}
     >
       {children}
     </SidebarContext.Provider>
