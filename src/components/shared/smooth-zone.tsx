@@ -12,11 +12,22 @@ type SmoothZoneProps = {
   // measures the content element.
   contentClassName?: string;
   options?: ConstructorParameters<typeof Lenis>[0];
+  // Bump this to snap the scroll back to the top (the zone isn't remounted
+  // when the sidebar closes, so its scroll would otherwise persist).
+  resetSignal?: number;
 };
 
-export function SmoothZone({ id, children, className, contentClassName, options }: SmoothZoneProps) {
+export function SmoothZone({
+  id,
+  children,
+  className,
+  contentClassName,
+  options,
+  resetSignal,
+}: SmoothZoneProps) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
+  const lenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
     if (!wrapperRef.current || !contentRef.current) return;
@@ -30,6 +41,7 @@ export function SmoothZone({ id, children, className, contentClassName, options 
       wrapper: wrapperRef.current,
       content: contentRef.current,
     });
+    lenisRef.current = lenis;
 
     let raf: number;
     const animate = (time: number) => {
@@ -45,9 +57,16 @@ export function SmoothZone({ id, children, className, contentClassName, options 
     return () => {
       cancelAnimationFrame(raf);
       lenis.destroy();
+      lenisRef.current = null;
       el.removeEventListener("wheel", stopPropagation);
     };
   }, []);
+
+  useEffect(() => {
+    if (resetSignal === undefined) return;
+    lenisRef.current?.scrollTo(0, { immediate: true });
+    if (wrapperRef.current) wrapperRef.current.scrollTop = 0;
+  }, [resetSignal]);
 
   return (
     <div ref={wrapperRef} id={id} className={className}>
