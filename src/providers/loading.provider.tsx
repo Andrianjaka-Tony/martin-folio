@@ -16,6 +16,8 @@ type LoadingContextType = {
   projects: VideoProject[];
   photoProjects: PhotoProject[];
   categories: ProjectCategory[];
+  videoCategories: ProjectCategory[];
+  photoCategories: ProjectCategory[];
 };
 
 const loadingContextDefaultValue: LoadingContextType = {
@@ -24,7 +26,24 @@ const loadingContextDefaultValue: LoadingContextType = {
   projects: [],
   photoProjects: [],
   categories: [],
+  videoCategories: [],
+  photoCategories: [],
 };
+
+// content.json shape is transitioning: prefer the split pools, fall back to the
+// legacy shared `categories` list (used for both) until it's fully removed.
+function readCategories(data: {
+  categories?: ProjectCategory[];
+  videoCategories?: ProjectCategory[];
+  photoCategories?: ProjectCategory[];
+}) {
+  const legacy = data.categories ?? [];
+  return {
+    categories: legacy,
+    videoCategories: data.videoCategories ?? legacy,
+    photoCategories: data.photoCategories ?? legacy,
+  };
+}
 
 export const LoadingContext = createContext<LoadingContextType>(loadingContextDefaultValue);
 
@@ -36,6 +55,8 @@ export function LoadingProvider({ children }: { children: React.ReactNode }) {
   const [projects, setProjects] = useState<VideoProject[]>([]);
   const [photoProjects, setPhotoProjects] = useState<PhotoProject[]>([]);
   const [categories, setCategories] = useState<ProjectCategory[]>([]);
+  const [videoCategories, setVideoCategories] = useState<ProjectCategory[]>([]);
+  const [photoCategories, setPhotoCategories] = useState<ProjectCategory[]>([]);
 
   useEffect(() => {
     ROUTES.forEach((route) => router.prefetch(route));
@@ -44,7 +65,7 @@ export function LoadingProvider({ children }: { children: React.ReactNode }) {
     (async () => {
       let videos: VideoProject[] = [];
       let photos: PhotoProject[] = [];
-      let cats: ProjectCategory[] = [];
+      let cats = readCategories({});
       try {
         // Via mediaUrl so local dev pulls the LIVE content.json from prod
         // (NEXT_PUBLIC_MEDIA_BASE) instead of a stale public/content.json.
@@ -53,16 +74,17 @@ export function LoadingProvider({ children }: { children: React.ReactNode }) {
         const data = await res.json();
         videos = data.projects ?? [];
         photos = data.photoProjects ?? [];
-        cats = data.categories ?? [];
+        cats = readCategories(data);
       } catch {
         videos = [];
         photos = [];
-        cats = [];
       }
       if (cancelled) return;
       setProjects(videos);
       setPhotoProjects(photos);
-      setCategories(cats);
+      setCategories(cats.categories);
+      setVideoCategories(cats.videoCategories);
+      setPhotoCategories(cats.photoCategories);
 
       await preloadAssets(videos, photos, (done, total) =>
         setProgress(total ? Math.round((done / total) * 100) : 100),
@@ -86,9 +108,12 @@ export function LoadingProvider({ children }: { children: React.ReactNode }) {
       try {
         const res = await fetch(mediaUrl("/content.json"), { cache: "no-store" });
         const data = await res.json();
+        const cats = readCategories(data);
         setProjects(data.projects ?? []);
         setPhotoProjects(data.photoProjects ?? []);
-        setCategories(data.categories ?? []);
+        setCategories(cats.categories);
+        setVideoCategories(cats.videoCategories);
+        setPhotoCategories(cats.photoCategories);
       } catch {
         // keep the current data on a failed refresh
       }
@@ -98,7 +123,17 @@ export function LoadingProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <LoadingContext.Provider value={{ isLoading, progress, projects, photoProjects, categories }}>
+    <LoadingContext.Provider
+      value={{
+        isLoading,
+        progress,
+        projects,
+        photoProjects,
+        categories,
+        videoCategories,
+        photoCategories,
+      }}
+    >
       {isMounted && <LoadingScreen />}
       {children}
     </LoadingContext.Provider>
@@ -116,6 +151,8 @@ export const useLoading = () => {
 export const useProjects = () => useLoading().projects;
 export const usePhotoProjects = () => useLoading().photoProjects;
 export const useCategories = () => useLoading().categories;
+export const useVideoCategories = () => useLoading().videoCategories;
+export const usePhotoCategories = () => useLoading().photoCategories;
 
 export function PageGate({ children }: { children: React.ReactNode }) {
   const { isLoading } = useLoading();
