@@ -30,6 +30,11 @@ export function animateInSidebar(view: View) {
     });
   }
 
+  // Start hidden so the reveal always plays: a close+category-reset can leave
+  // these at opacity 1 while the modal is clipped away (the grid re-reveals its
+  // cards on the reset), which would otherwise skip the entrance on reopen.
+  gsap.set("#all-projects-modal .nav-item, #all-projects-modal .project-card", { opacity: 0 });
+
   gsap.to("#all-projects-modal", {
     clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)",
     ease: "power4.inOut",
