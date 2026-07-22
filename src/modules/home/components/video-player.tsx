@@ -254,12 +254,7 @@ export function VideoPlayer({ video, isActive }: Props) {
           {/* max-w caps the 16/9 box so its height never exceeds 92dvh (landscape phones) */}
           <div className="relative w-[92vw] max-w-[calc(92dvh*16/9)] aspect-video overflow-hidden bg-black">
             <div ref={modalSlotRef} className="absolute inset-0 w-full h-full" />
-            <VideoController
-              video={video}
-              videoRef={videoRef}
-              onClose={closeMobileModal}
-              autoHide={false}
-            />
+            <VideoController video={video} videoRef={videoRef} onClose={closeMobileModal} touch />
           </div>
         </div>
       )}
