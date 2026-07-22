@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { preloadAssets } from "@/lib/preload-assets";
+import { mediaUrl } from "@/lib/media";
 import { VideoProject, PhotoProject, ProjectCategory } from "@/types/project.type";
 import { LoadingScreen } from "@/components/layout/loading-screen/loading-screen";
 import { animateOutLoadingScreen } from "@/components/layout/loading-screen/loading-screen.anime";
@@ -45,7 +46,10 @@ export function LoadingProvider({ children }: { children: React.ReactNode }) {
       let photos: PhotoProject[] = [];
       let cats: ProjectCategory[] = [];
       try {
-        const res = await fetch("/content.json", { cache: "no-store" });
+        // Via mediaUrl so local dev pulls the LIVE content.json from prod
+        // (NEXT_PUBLIC_MEDIA_BASE) instead of a stale public/content.json.
+        // In prod the base is empty → same-origin /content.json.
+        const res = await fetch(mediaUrl("/content.json"), { cache: "no-store" });
         const data = await res.json();
         videos = data.projects ?? [];
         photos = data.photoProjects ?? [];
@@ -80,7 +84,7 @@ export function LoadingProvider({ children }: { children: React.ReactNode }) {
     const refresh = async () => {
       if (document.visibilityState !== "visible") return;
       try {
-        const res = await fetch("/content.json", { cache: "no-store" });
+        const res = await fetch(mediaUrl("/content.json"), { cache: "no-store" });
         const data = await res.json();
         setProjects(data.projects ?? []);
         setPhotoProjects(data.photoProjects ?? []);
