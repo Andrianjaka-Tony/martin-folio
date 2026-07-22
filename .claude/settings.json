@@ -169,7 +169,13 @@
       "Bash(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 /Users/mac/Documents/projects/martin-admin/src/app/icon.png)",
       "Bash(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 ~/Downloads/photo-vert-uni.jpg)",
       "Bash(ffmpeg -y -v error -i ~/Downloads/photo-vert-uni.jpg -vf \"crop=212:212:0:32,scale=512:512,format=rgba,geq=r='r\\(X,Y\\)':g='g\\(X,Y\\)':b='b\\(X,Y\\)':a='if\\(lte\\(hypot\\(X-255.5,Y-255.5\\),255.5\\),255,0\\)'\" -frames:v 1 -update 1 src/app/icon.png)",
-      "Bash(ffprobe -v error -select_streams v:0 -show_entries \"stream=width,height,pix_fmt\" -of csv=p=0 src/app/icon.png)"
+      "Bash(ffprobe -v error -select_streams v:0 -show_entries \"stream=width,height,pix_fmt\" -of csv=p=0 src/app/icon.png)",
+      "Bash(git check-ignore *)",
+      "Bash(curl -sI https://martinrivet.com/content.json)",
+      "Bash(node -e \"const p=require\\('./package.json'\\); console.log\\('react:', p.dependencies.react\\); console.log\\('three:', p.dependencies.three\\); console.log\\('fiber:', p.dependencies['@react-three/fiber']\\);\")",
+      "Bash(xargs -I{} sh -c 'echo \"{}: $\\(wc -c < {} | tr -d \" \"\\) bytes\"')",
+      "Bash(cp .claude/settings.json /tmp/settings-backup.json)",
+      "Bash(cp /tmp/settings-backup.json .claude/settings.json)"
     ],
     "additionalDirectories": [
       "/tmp/pptr",

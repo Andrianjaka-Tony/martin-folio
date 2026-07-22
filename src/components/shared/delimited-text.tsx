@@ -46,8 +46,11 @@ export function DelimitedText({ children, className }: Props) {
   }, [children]);
 
   return (
-    <div className={`relative w-fit max-w-full leading-none px-1 py-0.75 ${className ?? ""}`} ref={boxRef}>
-      <span ref={contentRef} className="block translate-y-[0.7px]">
+    <div
+      className={`relative w-fit max-w-full leading-none px-1 py-0.75 ${className ?? ""}`}
+      ref={boxRef}
+    >
+      <span ref={contentRef} className="cursor-pointer! block translate-y-[0.7px]">
         {children}
       </span>
       {/* Hairline trick: sub-1px borders get rounded away on some DPR/width
