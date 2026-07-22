@@ -12,11 +12,12 @@ type Props = {
   video: VideoProject;
   videoRef: React.RefObject<HTMLVideoElement | null>;
   onClose: () => void;
-  // When false the overlay never auto-hides (touch has no mousemove to bring it back).
-  autoHide?: boolean;
+  // Touch mode: no mousemove — tapping the video toggles the controls, they
+  // auto-hide after 2s, and the centered Play/Pause becomes tappable.
+  touch?: boolean;
 };
 
-export function VideoController({ video, videoRef, onClose, autoHide = true }: Props) {
+export function VideoController({ video, videoRef, onClose, touch = false }: Props) {
   const { stopFullScreen } = useFullScreen();
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(() => videoRef.current?.muted ?? false);
@@ -34,23 +35,34 @@ export function VideoController({ video, videoRef, onClose, autoHide = true }: P
   const isInitialRender = useRef(true);
   const isInitialMuteRender = useRef(true);
   const isClosingRef = useRef(false);
+  const visibleRef = useRef(true);
+
+  const hideOverlay = () => {
+    if (isClosingRef.current) return;
+    visibleRef.current = false;
+    if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
+    gsap.killTweensOf(wrapperRef.current);
+    // pointer-events none immediately so a tap on the (now hidden) overlay
+    // falls through to the root and brings the controls back.
+    gsap.set(wrapperRef.current, { pointerEvents: "none" });
+    gsap.to(wrapperRef.current, { opacity: 0, duration: 0.4, ease: "power3.inOut" });
+  };
 
   const scheduleHide = () => {
-    if (!autoHide) return;
     if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
-    hideTimerRef.current = setTimeout(() => {
-      gsap.to(wrapperRef.current, { opacity: 0, duration: 0.4, ease: "power3.inOut" });
-    }, 2000);
+    hideTimerRef.current = setTimeout(hideOverlay, 2000);
   };
 
   const showOverlay = () => {
     if (isClosingRef.current) return;
+    visibleRef.current = true;
     gsap.killTweensOf(wrapperRef.current);
-    gsap.set(wrapperRef.current, { opacity: 1 });
+    // pointer-events auto so the controls are interactive while visible.
+    gsap.set(wrapperRef.current, { opacity: 1, pointerEvents: "auto" });
     scheduleHide();
   };
 
-  // Entry animation + window mousemove for show/hide
+  // Entry animation; desktop also shows/hides on mousemove.
   useEffect(() => {
     gsap.fromTo(
       wrapperRef.current,
@@ -63,11 +75,12 @@ export function VideoController({ video, videoRef, onClose, autoHide = true }: P
       },
     );
 
-    window.addEventListener("mousemove", showOverlay);
+    if (!touch) window.addEventListener("mousemove", showOverlay);
     return () => {
-      window.removeEventListener("mousemove", showOverlay);
+      if (!touch) window.removeEventListener("mousemove", showOverlay);
       if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -307,8 +320,20 @@ export function VideoController({ video, videoRef, onClose, autoHide = true }: P
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
+  // Touch: tap toggles the controls (show if hidden, hide if visible — a tap
+  // on a control button stops propagation, so it never reaches here). Desktop:
+  // tapping the video toggles play (mousemove drives the controls).
+  const onRootClick = () => {
+    if (touch) {
+      if (visibleRef.current) hideOverlay();
+      else showOverlay();
+    } else {
+      togglePlay();
+    }
+  };
+
   return (
-    <div className="absolute inset-0 z-10 cursor-pointer text-white" onClick={togglePlay}>
+    <div className="absolute inset-0 z-10 cursor-pointer text-white" onClick={onRootClick}>
       <div ref={wrapperRef} className="absolute inset-0" style={{ opacity: 0 }}>
         <div className="absolute inset-0 bg-black/40" />
 
@@ -347,9 +372,23 @@ export function VideoController({ video, videoRef, onClose, autoHide = true }: P
           </button>
         </div>
 
-        {/* Play/pause hint — center */}
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-          <div className="relative overflow-hidden leading-none text-sm tracking-tight uppercase text-center">
+        {/* Play/pause — centered. Desktop: a hint (the video click toggles
+            play). Touch: a real button (tap toggles the controls, so play
+            needs its own target). */}
+        <div
+          className={`absolute inset-0 flex items-center justify-center ${touch ? "" : "pointer-events-none"}`}
+        >
+          <div
+            onClick={
+              touch
+                ? (e) => {
+                    e.stopPropagation();
+                    togglePlay();
+                  }
+                : undefined
+            }
+            className="relative overflow-hidden leading-none text-sm tracking-tight uppercase text-center"
+          >
             <span ref={pauseRef} className="block leading-none cursor-pointer!">
               Pause
             </span>
@@ -362,10 +401,14 @@ export function VideoController({ video, videoRef, onClose, autoHide = true }: P
           </div>
         </div>
 
-        {/* Bottom bar */}
+        {/* Bottom bar. stopPropagation so taps here don't toggle the overlay;
+            reschedule the auto-hide so interacting keeps the controls up. */}
         <div
           className="absolute bottom-0 left-0 right-0 py-3 px-4 flex flex-col gap-2"
-          onClick={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation();
+            scheduleHide();
+          }}
         >
           {/* Progress bar */}
           <div
