@@ -10,6 +10,7 @@ import { SidebarCategory } from "@/components/layout/sidebar/sidebar.type";
 
 import { VideoProject } from "@/types/project.type";
 import { usePhotoProjects, useProjects } from "@/providers/loading.provider";
+import { useSidebar } from "@/providers/sidebar.provider";
 
 type Props = {
   category: SidebarCategory;
@@ -19,6 +20,10 @@ export function SidebarGrid({ category }: Props) {
   const pathname = usePathname();
   const allProjects = useProjects();
   const allPhotoProjects = usePhotoProjects();
+  const { isOpened } = useSidebar();
+  // Read the latest open state inside the tween without re-triggering it.
+  const isOpenedRef = useRef(isOpened);
+  isOpenedRef.current = isOpened;
 
   // Contextual grid: photo projects on /photography, video projects elsewhere.
   const isPhotography = pathname === "/photography";
@@ -48,12 +53,20 @@ export function SidebarGrid({ category }: Props) {
       // revealed while the sidebar is closed (which killed the open reveal).
       if (prevCategory.current === category) return;
       prevCategory.current = category;
-      gsap.to(".project-card", {
-        opacity: 1,
-        duration: 0.5,
-        stagger: 0.08,
-        ease: "power3.inOut",
-      });
+      // A category change while CLOSED = the reset-to-"all" on close. Don't
+      // reveal then — leave the new cards hidden so the open animation
+      // (animateInSidebar) plays their fade-in on reopen. Reveal only when the
+      // sidebar is actually open (an in-sidebar category switch).
+      if (isOpenedRef.current) {
+        gsap.to(".project-card", {
+          opacity: 1,
+          duration: 0.5,
+          stagger: 0.08,
+          ease: "power3.inOut",
+        });
+      } else {
+        gsap.set(".project-card", { opacity: 0 });
+      }
     },
     { scope: ref, dependencies: [category] },
   );
