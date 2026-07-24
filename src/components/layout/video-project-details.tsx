@@ -50,7 +50,14 @@ export function VideoProjectDetails({ details, open }: Props) {
     <div
       ref={containerRef}
       style={{ opacity: 0, clipPath: "inset(100% 0% 0% 0%)" }}
-      className={`absolute bottom-full left-0 w-full bg-white/10 backgrop-blured flex flex-col gap-4 p-4 pb-8 transition-colors duration-200 group-hover:bg-white/20 ${
+      // Long credit lists would otherwise run past the viewport: cap the height
+      // and scroll inside. stopPropagation on wheel/touch keeps that scroll
+      // local — the home listens for wheel/swipe on window to change video.
+      onWheel={(e) => e.stopPropagation()}
+      onTouchStart={(e) => e.stopPropagation()}
+      onTouchMove={(e) => e.stopPropagation()}
+      onTouchEnd={(e) => e.stopPropagation()}
+      className={`absolute bottom-full left-0 w-full max-h-[60vh] overflow-y-auto overscroll-contain bg-white/10 backgrop-blured flex flex-col gap-4 p-4 pb-8 transition-colors duration-200 group-hover:bg-white/20 ${
         open ? "" : "pointer-events-none"
       }`}
     >
