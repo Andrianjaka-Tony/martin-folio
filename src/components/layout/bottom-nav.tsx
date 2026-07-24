@@ -9,6 +9,7 @@ import { VideoProjectDetails } from "@/components/layout/video-project-details";
 import { PhotoIndicator } from "@/components/layout/photo-indicator";
 import { NavLinks } from "@/components/layout/navbar";
 import { mediaUrl } from "@/lib/media";
+import { onNavigationStart, TRANSITION_DURATION, TRANSITION_EASE } from "@/lib/page-transition";
 import { useSidebar } from "@/providers/sidebar.provider";
 import { useLoading, useProjects } from "@/providers/loading.provider";
 import { useVideoNav } from "@/providers/video-nav.provider";
@@ -41,8 +42,14 @@ export function BottomNav() {
   const [displayedVideo, setDisplayedVideo] = useState<VideoProject | null>(null);
   const [nextVideo, setNextVideo] = useState<VideoProject | null>(null);
   const [detailsOpen, setDetailsOpen] = useState(false);
+  // The indicator sits outside #content, so a route change used to swap it
+  // instantly while the page cross-faded. Fade it out when the transition
+  // starts, swap once the route lands, then fade back in — same duration and
+  // ease as the page, opacity only.
+  const [displayedIsPhotography, setDisplayedIsPhotography] = useState(isPhotography);
 
   const indicatorWrapperRef = useRef<HTMLDivElement>(null);
+  const indicatorSwapRef = useRef<HTMLDivElement>(null);
   const isAnimating = useRef(false);
   const animParams = useRef<AnimParams | null>(null);
   const outgoingImgRef = useRef<HTMLImageElement>(null);
@@ -54,6 +61,31 @@ export function BottomNav() {
   useEffect(() => {
     if (!displayedVideo && PROJECTS.length) setDisplayedVideo(PROJECTS[0]);
   }, [PROJECTS, displayedVideo]);
+
+  // Fade the indicator out the moment a page transition starts, in sync with
+  // #content (the swap itself happens on arrival, below).
+  useEffect(
+    () =>
+      onNavigationStart(() => {
+        gsap.to(indicatorSwapRef.current, {
+          opacity: 0,
+          duration: TRANSITION_DURATION,
+          ease: TRANSITION_EASE,
+        });
+      }),
+    [],
+  );
+
+  // Route landed: swap to the other indicator, then fade it back in.
+  useEffect(() => {
+    if (displayedIsPhotography === isPhotography) return;
+    setDisplayedIsPhotography(isPhotography);
+    gsap.to(indicatorSwapRef.current, {
+      opacity: 1,
+      duration: TRANSITION_DURATION,
+      ease: TRANSITION_EASE,
+    });
+  }, [isPhotography, displayedIsPhotography]);
 
   useEffect(() => {
     if (!detailsOpen) return;
@@ -165,73 +197,76 @@ export function BottomNav() {
         )}
       </div>
 
-      {isPhotography ? (
-        <PhotoIndicator />
-      ) : (
-        <div
-          ref={indicatorWrapperRef}
-          id="video-indicator-group"
-          className="group relative h-full w-fit max-md:w-full max-md:h-20"
-        >
-          {displayedVideo && (
-            <>
-              <VideoProjectDetails details={displayedVideo.details} open={detailsOpen} />
-              <div
-                id="video-indicator"
-                onClick={() => setDetailsOpen((prev) => !prev)}
-                className="w-fit bg-white/10 p-2 h-full flex items-center backgrop-blured cursor-pointer! transition-colors duration-200 group-hover:bg-white/20 max-md:w-full"
-              >
-                <div className="relative h-full" style={{ aspectRatio: "1.5" }}>
-                  <img
-                    ref={outgoingImgRef}
-                    className="h-full w-full object-cover"
-                    src={mediaUrl(displayedVideo.placeholder)}
-                    alt={displayedVideo.title}
-                  />
-                  {nextVideo && (
+      {/* Wrapper exists only to fade the indicator across route changes. */}
+      <div ref={indicatorSwapRef} className="h-full w-fit max-md:w-full max-md:h-20">
+        {displayedIsPhotography ? (
+          <PhotoIndicator />
+        ) : (
+          <div
+            ref={indicatorWrapperRef}
+            id="video-indicator-group"
+            className="group relative h-full w-fit max-md:w-full max-md:h-20"
+          >
+            {displayedVideo && (
+              <>
+                <VideoProjectDetails details={displayedVideo.details} open={detailsOpen} />
+                <div
+                  id="video-indicator"
+                  onClick={() => setDetailsOpen((prev) => !prev)}
+                  className="w-fit bg-white/10 p-2 h-full flex items-center backgrop-blured cursor-pointer! transition-colors duration-200 group-hover:bg-white/20 max-md:w-full"
+                >
+                  <div className="relative h-full" style={{ aspectRatio: "1.5" }}>
                     <img
-                      ref={incomingImgRef}
-                      className="absolute inset-0 h-full w-full object-cover"
-                      src={mediaUrl(nextVideo.placeholder)}
-                      alt={nextVideo.title}
+                      ref={outgoingImgRef}
+                      className="h-full w-full object-cover"
+                      src={mediaUrl(displayedVideo.placeholder)}
+                      alt={displayedVideo.title}
                     />
-                  )}
-                </div>
-
-                {/* Both title layers are absolute, full-size and flex-centered
-                    so they stay centered whatever their measured width (no
-                    left-then-recenter glitch), and the container keeps the
-                    indicator's full height via self-stretch — so a 2-line
-                    title isn't clipped by a box sized for a 1-line one. */}
-                <div className="w-48 self-stretch relative overflow-hidden max-md:w-auto max-md:flex-1">
-                  <div
-                    ref={outgoingTextRef}
-                    className="absolute inset-0 flex items-center justify-center"
-                  >
-                    <div className="max-w-60 md:max-w-40">
-                      <DelimitedText className="cursor-pointer! text-center">
-                        {displayedVideo.title}
-                      </DelimitedText>
-                    </div>
+                    {nextVideo && (
+                      <img
+                        ref={incomingImgRef}
+                        className="absolute inset-0 h-full w-full object-cover"
+                        src={mediaUrl(nextVideo.placeholder)}
+                        alt={nextVideo.title}
+                      />
+                    )}
                   </div>
-                  {nextVideo && (
+
+                  {/* Both title layers are absolute, full-size and flex-centered
+                      so they stay centered whatever their measured width (no
+                      left-then-recenter glitch), and the container keeps the
+                      indicator's full height via self-stretch — so a 2-line
+                      title isn't clipped by a box sized for a 1-line one. */}
+                  <div className="w-48 self-stretch relative overflow-hidden max-md:w-auto max-md:flex-1">
                     <div
-                      ref={incomingTextRef}
+                      ref={outgoingTextRef}
                       className="absolute inset-0 flex items-center justify-center"
                     >
                       <div className="max-w-60 md:max-w-40">
                         <DelimitedText className="cursor-pointer! text-center">
-                          {nextVideo.title}
+                          {displayedVideo.title}
                         </DelimitedText>
                       </div>
                     </div>
-                  )}
+                    {nextVideo && (
+                      <div
+                        ref={incomingTextRef}
+                        className="absolute inset-0 flex items-center justify-center"
+                      >
+                        <div className="max-w-60 md:max-w-40">
+                          <DelimitedText className="cursor-pointer! text-center">
+                            {nextVideo.title}
+                          </DelimitedText>
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </div>
-            </>
-          )}
-        </div>
-      )}
+              </>
+            )}
+          </div>
+        )}
+      </div>
 
       <div className="md:contents max-md:flex max-md:gap-1 max-md:w-full">
         <div
