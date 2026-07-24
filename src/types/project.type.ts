@@ -13,6 +13,9 @@ export type VideoProject = {
   source: string;
   placeholder: string;
   categories: ProjectCategory[];
+  // Whether the project shows under the sidebar's "All" filter (default true;
+  // optional so an older content.json without the field still works).
+  includeInAll?: boolean;
   details: Detail[];
 };
 
@@ -29,6 +32,9 @@ export type PhotoProject = {
   name: string;
   description: string;
   categories: ProjectCategory[];
+  // Whether the project shows under the sidebar's "All" filter (default true;
+  // optional so an older content.json without the field still works).
+  includeInAll?: boolean;
   photos: Photo[];
 };
 
