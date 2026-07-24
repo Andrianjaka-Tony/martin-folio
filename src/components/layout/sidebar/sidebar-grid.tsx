@@ -28,18 +28,21 @@ export function SidebarGrid({ category }: Props) {
   // Contextual grid: photo projects on /photography, video projects elsewhere.
   const isPhotography = pathname === "/photography";
 
+  // "All" is curated from the backoffice: only projects flagged includeInAll
+  // show there (missing field = included, so an older content.json is unchanged).
+  // A specific category still lists every project carrying it.
   const projects = useMemo(() => {
     if (isPhotography) return [];
     const videos = allProjects.filter((p): p is VideoProject => p.type === "video");
     return category === "all"
-      ? videos
+      ? videos.filter((project) => project.includeInAll !== false)
       : videos.filter((project) => project.categories.includes(category));
   }, [allProjects, category, isPhotography]);
 
   const photoProjects = useMemo(() => {
     if (!isPhotography) return [];
     return category === "all"
-      ? allPhotoProjects
+      ? allPhotoProjects.filter((project) => project.includeInAll !== false)
       : allPhotoProjects.filter((project) => project.categories.includes(category));
   }, [allPhotoProjects, category, isPhotography]);
 
