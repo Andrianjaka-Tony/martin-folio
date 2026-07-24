@@ -7,8 +7,22 @@ import gsap from "gsap";
 const DURATION = 0.4;
 const EASE = "power3.out";
 
+// Exposed so chrome outside #content (the bottom-nav indicator) can fade on the
+// exact same timing as the page.
+export const TRANSITION_DURATION = DURATION;
+export const TRANSITION_EASE = EASE;
+
 // Shared across hook instances so a transition can't be triggered twice at once.
 let navigating = false;
+
+// Notified when a transition starts, so fixed chrome can fade out in sync.
+const navStartListeners = new Set<() => void>();
+export function onNavigationStart(cb: () => void): () => void {
+  navStartListeners.add(cb);
+  return () => {
+    navStartListeners.delete(cb);
+  };
+}
 
 // Fades #content out, navigates, then usePageFadeIn fades it back in on arrival.
 export function usePageTransition() {
@@ -17,6 +31,7 @@ export function usePageTransition() {
   const run = useCallback((navigate: () => void) => {
     if (navigating) return;
     navigating = true;
+    navStartListeners.forEach((cb) => cb());
     gsap.to("#content", {
       opacity: 0,
       duration: DURATION,
