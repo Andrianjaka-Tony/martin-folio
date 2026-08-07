@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import ReactLenis from "lenis/react";
 import { VideoList } from "@/modules/home/components/video-list";
+import { ScrollHint } from "@/modules/home/components/scroll-hint";
 import { FullScreenProvider } from "@/providers/full-screen.provider";
 
 export function HomePage() {
@@ -21,6 +22,7 @@ export function HomePage() {
     <ReactLenis root options={{ duration: 1 }}>
       <FullScreenProvider>
         <VideoList />
+        <ScrollHint />
       </FullScreenProvider>
     </ReactLenis>
   );
