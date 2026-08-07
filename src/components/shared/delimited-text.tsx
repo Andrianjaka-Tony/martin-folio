@@ -25,24 +25,39 @@ export function DelimitedText({ children, className }: Props) {
 
     const measure = () => {
       // Clear our pin so max-width governs the natural wrapping again.
+      const prev = box.style.width;
       box.style.width = "";
       const range = document.createRange();
       range.selectNodeContents(content);
       let widest = 0;
       for (const rect of range.getClientRects()) widest = Math.max(widest, rect.width);
       range.detach();
-      if (!widest) return;
+      // Nothing to measure (hidden mid-transition): keep the previous pin rather
+      // than leaving the box expanded to its max-width.
+      if (!widest) {
+        box.style.width = prev;
+        return;
+      }
       const cs = getComputedStyle(box);
       const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
-      const next = `${Math.ceil(widest) + padX}px`;
-      if (box.style.width !== next) box.style.width = next;
+      box.style.width = `${Math.ceil(widest) + padX}px`;
     };
 
     measure();
-    window.addEventListener("resize", measure);
     // Re-measure once the web font swaps in (glyph widths change).
     document.fonts?.ready.then(measure).catch(() => {});
-    return () => window.removeEventListener("resize", measure);
+
+    // Only on a real WIDTH change: mobile browsers fire `resize` on URL-bar
+    // show/hide (height only) during scroll, which retriggered the measurement
+    // and made the box visibly jump.
+    let lastWidth = window.innerWidth;
+    const onResize = () => {
+      if (window.innerWidth === lastWidth) return;
+      lastWidth = window.innerWidth;
+      measure();
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
   }, [children]);
 
   return (
