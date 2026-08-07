@@ -32,6 +32,8 @@ export type PhotoProject = {
   name: string;
   description: string;
   categories: ProjectCategory[];
+  // Credits, mirroring video projects (optional so an older content.json works).
+  details?: Detail[];
   // Whether the project shows under the sidebar's "All" filter (default true;
   // optional so an older content.json without the field still works).
   includeInAll?: boolean;
