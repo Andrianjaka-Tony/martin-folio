@@ -64,7 +64,7 @@ export function VideoProjectDetails({ details, open }: Props) {
       {details.map((detail, i) => (
         <div key={`${detail.title}-${i}`} data-detail className="flex flex-col">
           <p className="text-sm uppercase tracking-tight">{detail.title}</p>
-          <p className="text-white/50 normal-case">{detail.content}</p>
+          <p className="text-white/50 normal-case -mt-px">{detail.content}</p>
         </div>
       ))}
     </div>
