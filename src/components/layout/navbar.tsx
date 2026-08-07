@@ -11,9 +11,6 @@ import { mediaUrl } from "@/lib/media";
 const DELAY_AFTER_LOADER = 0.9;
 const DELAY_DEFAULT = 0.2;
 
-// pill: w-6 (24px), px-0.5 (2px each side), dot: w-2.5 (10px) → travel = 24 - 4 - 10 = 10px
-const TOGGLE_TRAVEL_PX = 10;
-
 type PushFn = (href: string) => void;
 
 // The admin stores the logo as logo.svg OR logo.png (one canonical file at a
@@ -99,27 +96,42 @@ export function NavLinks({ className = "" }: { className?: string }) {
 function NavbarToggle({ push }: { push: PushFn }) {
   const pathname = usePathname();
   const dotRef = useRef<HTMLDivElement>(null);
+  const btnRef = useRef<HTMLButtonElement>(null);
   const isFirst = useRef(true);
   const isFilms = pathname === "/";
 
   // The dot always mirrors the current route, so it stays correct whatever
   // triggered the change (toggle click, text links, browser back/forward).
+  // Travel is measured from the actual pill/dot sizes so the toggle can be
+  // larger on mobile without hardcoding per-breakpoint offsets.
   useLayoutEffect(() => {
-    const x = isFilms ? TOGGLE_TRAVEL_PX : 0;
-    if (isFirst.current) {
-      isFirst.current = false;
-      gsap.set(dotRef.current, { x });
-      return;
-    }
-    gsap.to(dotRef.current, { x, duration: 0.4, ease: "power3.inOut" });
+    const travel = () => {
+      const btn = btnRef.current;
+      const dot = dotRef.current;
+      if (!btn || !dot) return 0;
+      const cs = getComputedStyle(btn);
+      const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+      return Math.max(0, btn.clientWidth - padX - dot.offsetWidth);
+    };
+    const place = (animate: boolean) => {
+      const x = isFilms ? travel() : 0;
+      if (animate) gsap.to(dotRef.current, { x, duration: 0.4, ease: "power3.inOut" });
+      else gsap.set(dotRef.current, { x });
+    };
+    place(!isFirst.current);
+    isFirst.current = false;
+    const onResize = () => place(false);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
   }, [isFilms]);
 
   return (
     <button
+      ref={btnRef}
       onClick={() => push(isFilms ? "/photography" : "/")}
-      className="w-6 h-3 rounded-full bg-white/20 cursor-pointer! flex items-center px-0.5 -translate-y-px"
+      className="w-6 h-3 max-md:w-8 max-md:h-4 rounded-full bg-white/20 cursor-pointer! flex items-center px-0.5 -translate-y-px"
     >
-      <div ref={dotRef} className="w-2.5 h-2.5 rounded-full bg-white" />
+      <div ref={dotRef} className="w-2.5 h-2.5 max-md:w-3 max-md:h-3 rounded-full bg-white" />
     </button>
   );
 }
