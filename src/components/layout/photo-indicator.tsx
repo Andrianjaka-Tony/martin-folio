@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 
 import { DelimitedText } from "@/components/shared/delimited-text";
+import { VideoProjectDetails } from "@/components/layout/video-project-details";
 import { mediaUrl } from "@/lib/media";
 import { usePhotoProjects } from "@/providers/loading.provider";
 import { usePhotoNav } from "@/providers/photo-nav.provider";
@@ -23,7 +24,10 @@ type AnimParams = {
 // clip-path on the image + Y slide on the label).
 export function PhotoIndicator() {
   const projects = usePhotoProjects();
-  const { currentProjectId, scrollToRef } = usePhotoNav();
+  const { currentProjectId } = usePhotoNav();
+  // Clicking the indicator now reveals the project's credits (like the video
+  // indicator) instead of a project switcher — switching happens from the
+  // sidebar's "All projects" grid.
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
@@ -125,15 +129,7 @@ export function PhotoIndicator() {
     >
       {displayed && (
         <>
-          <PhotoProjectList
-            projects={projects}
-            currentId={(next ?? displayed).id}
-            open={open}
-            onPick={(id) => {
-              scrollToRef.current(id);
-              setOpen(false);
-            }}
-          />
+          <VideoProjectDetails details={(next ?? displayed).details ?? []} open={open} />
           <div
             onClick={() => setOpen((prev) => !prev)}
             className="w-fit bg-white/10 p-2 h-full flex items-center backgrop-blured cursor-pointer! transition-colors duration-200 group-hover:bg-white/20 max-md:w-full"
@@ -173,73 +169,6 @@ export function PhotoIndicator() {
           </div>
         </>
       )}
-    </div>
-  );
-}
-
-// The dropdown list of photo projects (same reveal as VideoProjectDetails).
-function PhotoProjectList({
-  projects,
-  currentId,
-  open,
-  onPick,
-}: {
-  projects: PhotoProject[];
-  currentId: string;
-  open: boolean;
-  onPick: (id: string) => void;
-}) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tlRef = useRef<gsap.core.Timeline | null>(null);
-  const openRef = useRef(open);
-  openRef.current = open;
-
-  useLayoutEffect(() => {
-    const ctx = gsap.context(() => {
-      const items = gsap.utils.toArray<HTMLElement>("[data-project]", containerRef.current);
-      tlRef.current = gsap
-        .timeline({ paused: true })
-        .fromTo(
-          containerRef.current,
-          { clipPath: "inset(100% 0% 0% 0%)", opacity: 0 },
-          { clipPath: "inset(0% 0% 0% 0%)", opacity: 1, duration: 0.6, ease: "power3.inOut" },
-        )
-        .fromTo(
-          items,
-          { opacity: 0, y: 12 },
-          { opacity: 1, y: 0, duration: 0.4, stagger: 0.08, ease: "power2.out" },
-          "-=0.3",
-        );
-      if (openRef.current) tlRef.current.progress(1);
-    }, containerRef);
-    return () => ctx.revert();
-  }, [projects.length]);
-
-  useLayoutEffect(() => {
-    if (open) tlRef.current?.play();
-    else tlRef.current?.reverse();
-  }, [open]);
-
-  return (
-    <div
-      ref={containerRef}
-      style={{ opacity: 0, clipPath: "inset(100% 0% 0% 0%)" }}
-      className={`absolute bottom-full left-0 w-full bg-white/10 backgrop-blured flex flex-col gap-2 p-4 pb-6 transition-colors duration-200 group-hover:bg-white/20 ${
-        open ? "" : "pointer-events-none"
-      }`}
-    >
-      {projects.map((project) => (
-        <button
-          key={project.id}
-          data-project
-          onClick={() => onPick(project.id)}
-          className={`text-left text-sm uppercase tracking-tight cursor-pointer! transition-colors ${
-            project.id === currentId ? "text-white" : "text-white/50 hover:text-white"
-          }`}
-        >
-          {project.name}
-        </button>
-      ))}
     </div>
   );
 }
