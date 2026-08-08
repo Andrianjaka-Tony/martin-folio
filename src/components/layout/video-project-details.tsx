@@ -13,39 +13,38 @@ type Props = {
 
 export function VideoProjectDetails({ details, open, onClose }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const tlRef = useRef<gsap.core.Timeline | null>(null);
-  const openRef = useRef(open);
-  openRef.current = open;
-
-  // Rebuild the timeline whenever the details change (e.g. the displayed video switches).
-  useLayoutEffect(() => {
-    const ctx = gsap.context(() => {
-      const items = gsap.utils.toArray<HTMLElement>("[data-detail]", containerRef.current);
-
-      tlRef.current = gsap
-        .timeline({ paused: true })
-        .fromTo(
-          containerRef.current,
-          { clipPath: "inset(100% 0% 0% 0%)", opacity: 0 },
-          { clipPath: "inset(0% 0% 0% 0%)", opacity: 1, duration: 0.6, ease: "power3.inOut" },
-        )
-        .fromTo(
-          items,
-          { opacity: 0, y: 12 },
-          { opacity: 1, y: 0, duration: 0.4, stagger: 0.08, ease: "power2.out" },
-          "-=0.3",
-        );
-
-      // Keep the panel in sync if details swap while it is already open.
-      if (openRef.current) tlRef.current.progress(1);
-    }, containerRef);
-
-    return () => ctx.revert();
-  }, [details]);
+  const isFirst = useRef(true);
 
   useLayoutEffect(() => {
-    if (open) tlRef.current?.play();
-    else tlRef.current?.reverse();
+    const container = containerRef.current;
+    if (!container) return;
+    const items = gsap.utils.toArray<HTMLElement>("[data-detail]", container);
+    gsap.killTweensOf([container, ...items]);
+
+    if (open) {
+      // Entrance: clip-path reveals, then the credits stagger in.
+      gsap.fromTo(
+        container,
+        { clipPath: "inset(100% 0% 0% 0%)", opacity: 0 },
+        { clipPath: "inset(0% 0% 0% 0%)", opacity: 1, duration: 0.6, ease: "power3.inOut" },
+      );
+      gsap.fromTo(
+        items,
+        { opacity: 0, y: 12 },
+        { opacity: 1, y: 0, duration: 0.4, stagger: 0.05, delay: 0.2, ease: "power2.out" },
+      );
+    } else if (!isFirst.current) {
+      // Close: clip-path and the text fade run TOGETHER and fast — reversing
+      // the staggered entrance made it drag on far too long.
+      gsap.to(items, { opacity: 0, duration: 0.25, ease: "power2.in" });
+      gsap.to(container, {
+        clipPath: "inset(100% 0% 0% 0%)",
+        opacity: 0,
+        duration: 0.35,
+        ease: "power3.inOut",
+      });
+    }
+    isFirst.current = false;
   }, [open]);
 
   return (
