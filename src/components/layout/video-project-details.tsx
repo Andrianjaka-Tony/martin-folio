@@ -71,7 +71,8 @@ export function VideoProjectDetails({ details, open, onClose }: Props) {
             e.stopPropagation();
             onClose();
           }}
-          className="sticky top-0 -mt-1 -mr-1 ml-auto self-end cursor-pointer!"
+          // absolute so it never takes a flex slot / shifts the credits.
+          className="absolute top-3 right-3 z-10 cursor-pointer!"
         >
           <X className="h-3.5 w-3.5" strokeWidth={1} />
         </button>
