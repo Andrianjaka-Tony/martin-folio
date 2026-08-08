@@ -37,7 +37,16 @@ export function VideoProjectDetails({ details, open, onClose }: Props) {
       // Close: same timings as the entrance, but clip-path and the text fade
       // start TOGETHER (at t=0) instead of reversing the sequence — which
       // played the blocks out one by one and only then closed the clip-path.
-      gsap.to(items, { opacity: 0, y: 12, duration: 0.4, stagger: 0.05, ease: "power2.out" });
+      gsap.to(items, {
+        opacity: 0,
+        y: 12,
+        duration: 0.4,
+        stagger: {
+          each: 0.05,
+          from: "end",
+        },
+        ease: "power2.out",
+      });
       gsap.to(container, {
         clipPath: "inset(100% 0% 0% 0%)",
         opacity: 0,
