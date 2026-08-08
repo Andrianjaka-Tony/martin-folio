@@ -34,13 +34,14 @@ export function VideoProjectDetails({ details, open, onClose }: Props) {
         { opacity: 1, y: 0, duration: 0.4, stagger: 0.05, delay: 0.2, ease: "power2.out" },
       );
     } else if (!isFirst.current) {
-      // Close: clip-path and the text fade run TOGETHER and fast — reversing
-      // the staggered entrance made it drag on far too long.
-      gsap.to(items, { opacity: 0, duration: 0.25, ease: "power2.in" });
+      // Close: same timings as the entrance, but clip-path and the text fade
+      // start TOGETHER (at t=0) instead of reversing the sequence — which
+      // played the blocks out one by one and only then closed the clip-path.
+      gsap.to(items, { opacity: 0, y: 12, duration: 0.4, stagger: 0.05, ease: "power2.out" });
       gsap.to(container, {
         clipPath: "inset(100% 0% 0% 0%)",
         opacity: 0,
-        duration: 0.35,
+        duration: 0.6,
         ease: "power3.inOut",
       });
     }
