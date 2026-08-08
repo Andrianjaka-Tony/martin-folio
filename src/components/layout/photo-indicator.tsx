@@ -129,7 +129,11 @@ export function PhotoIndicator() {
     >
       {displayed && (
         <>
-          <VideoProjectDetails details={(next ?? displayed).details ?? []} open={open} />
+          <VideoProjectDetails
+            details={(next ?? displayed).details ?? []}
+            open={open}
+            onClose={() => setOpen(false)}
+          />
           <div
             onClick={() => setOpen((prev) => !prev)}
             className="w-fit bg-white/10 p-2 h-full flex items-center backgrop-blured cursor-pointer! transition-colors duration-200 group-hover:bg-white/20 max-md:w-full"

@@ -219,7 +219,11 @@ export function BottomNav() {
         >
           {displayedVideo && (
             <>
-              <VideoProjectDetails details={displayedVideo.details} open={detailsOpen} />
+              <VideoProjectDetails
+                details={displayedVideo.details}
+                open={detailsOpen}
+                onClose={() => setDetailsOpen(false)}
+              />
               <div
                 id="video-indicator"
                 onClick={() => setDetailsOpen((prev) => !prev)}

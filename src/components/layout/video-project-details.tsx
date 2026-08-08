@@ -2,14 +2,16 @@
 
 import { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
+import { X } from "lucide-react";
 import { Detail } from "@/types/project.type";
 
 type Props = {
   details: Detail[];
   open: boolean;
+  onClose?: () => void;
 };
 
-export function VideoProjectDetails({ details, open }: Props) {
+export function VideoProjectDetails({ details, open, onClose }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const tlRef = useRef<gsap.core.Timeline | null>(null);
   const openRef = useRef(open);
@@ -61,10 +63,23 @@ export function VideoProjectDetails({ details, open }: Props) {
         open ? "" : "pointer-events-none"
       }`}
     >
+      {onClose && (
+        <button
+          type="button"
+          aria-label="Fermer"
+          onClick={(e) => {
+            e.stopPropagation();
+            onClose();
+          }}
+          className="sticky top-0 -mt-1 -mr-1 ml-auto self-end cursor-pointer!"
+        >
+          <X className="h-3.5 w-3.5" strokeWidth={1} />
+        </button>
+      )}
       {details.map((detail, i) => (
         <div key={`${detail.title}-${i}`} data-detail className="flex flex-col">
           <p className="text-sm uppercase tracking-tight">{detail.title}</p>
-          <p className="text-white/50 normal-case -mt-px">{detail.content}</p>
+          <p className="text-white/50 normal-case -mt-0.5">{detail.content}</p>
         </div>
       ))}
     </div>
