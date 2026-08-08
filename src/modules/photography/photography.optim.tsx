@@ -12,6 +12,7 @@ import { useIsMobile } from "@/hooks/use-is-mobile";
 import { usePhotoProjects } from "@/providers/loading.provider";
 import { usePhotoNav } from "@/providers/photo-nav.provider";
 import { mediaUrl } from "@/lib/media";
+import { PhotoLightbox } from "@/modules/photography/photo-lightbox";
 
 gsap.registerPlugin(CustomEase);
 
@@ -165,6 +166,10 @@ function useCurrentProject(
 function PhotographyTouch() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const { cardRefs, imgRefs, apply } = useParallax();
+  const [lightbox, setLightbox] = useState<number | null>(null);
+  // True once a touch moved past the tap threshold — so a swipe doesn't also
+  // open the lightbox on release.
+  const movedRef = useRef(false);
 
   // Damped scroll driver shared by gestures: everything moves `target`, the
   // rAF loop lerps the real scrollLeft toward it.
@@ -237,10 +242,15 @@ function PhotographyTouch() {
     targetRef.current = el.scrollLeft;
     let lastX = 0;
     let lastY = 0;
+    let startX = 0;
+    let startY = 0;
     let velocity = 0;
     const onTouchStart = (e: TouchEvent) => {
       lastX = e.touches[0].clientX;
       lastY = e.touches[0].clientY;
+      startX = lastX;
+      startY = lastY;
+      movedRef.current = false;
       velocity = 0;
       targetRef.current = el.scrollLeft; // grab: kills any pending glide
     };
@@ -251,6 +261,8 @@ function PhotographyTouch() {
       const dy = lastY - y;
       lastX = x;
       lastY = y;
+      // Past ~8px of travel it's a scroll, not a tap — block the lightbox open.
+      if (Math.abs(x - startX) > 8 || Math.abs(y - startY) > 8) movedRef.current = true;
       const delta = Math.abs(dy) > Math.abs(dx) ? dy * SWIPE_Y_SENSITIVITY : dx;
       velocity = velocity * 0.3 + delta * 0.7;
       targetRef.current += delta;
@@ -285,16 +297,26 @@ function PhotographyTouch() {
         key={currentId ?? "empty"}
         className="h-dvh w-max min-w-screen px-[20vw] pb-52 md:px-[calc(50vw-12rem)] md:pb-0 flex gap-4 items-center"
       >
-        {(current?.photos ?? []).map((photo) => (
+        {(current?.photos ?? []).map((photo, i) => (
           <ProjectImage
             key={photo.id}
             photo={photo}
             cardClassName="w-[60vw] md:w-sm max-h-full"
             cardRefs={cardRefs}
             imgRefs={imgRefs}
+            onOpen={() => {
+              if (!movedRef.current) setLightbox(i);
+            }}
           />
         ))}
       </main>
+      {current && lightbox !== null && (
+        <PhotoLightbox
+          photos={current.photos}
+          startIndex={lightbox}
+          onClose={() => setLightbox(null)}
+        />
+      )}
     </div>
   );
 }
@@ -303,6 +325,7 @@ function PhotographyDesktop() {
   const mainRef = useRef<HTMLElement>(null);
   const { cardRefs, imgRefs, apply } = useParallax();
   const lenisRef = useRef<ReturnType<typeof useLenis>>(null);
+  const [lightbox, setLightbox] = useState<number | null>(null);
 
   const { current, currentId } = useCurrentProject(mainRef, 0.025, () => {
     lenisRef.current?.scrollTo(0, { immediate: true, force: true });
@@ -343,10 +366,23 @@ function PhotographyDesktop() {
         ref={mainRef}
         className="h-screen w-max min-w-screen px-[calc(50vw-12rem)] flex gap-4 items-center"
       >
-        {(current?.photos ?? []).map((photo) => (
-          <ProjectImage key={photo.id} photo={photo} cardRefs={cardRefs} imgRefs={imgRefs} />
+        {(current?.photos ?? []).map((photo, i) => (
+          <ProjectImage
+            key={photo.id}
+            photo={photo}
+            cardRefs={cardRefs}
+            imgRefs={imgRefs}
+            onOpen={() => setLightbox(i)}
+          />
         ))}
       </main>
+      {current && lightbox !== null && (
+        <PhotoLightbox
+          photos={current.photos}
+          startIndex={lightbox}
+          onClose={() => setLightbox(null)}
+        />
+      )}
     </ReactLenis>
   );
 }
@@ -356,11 +392,13 @@ function ProjectImage({
   cardRefs,
   imgRefs,
   cardClassName = "w-sm",
+  onOpen,
 }: {
   photo: Photo;
   cardRefs: React.RefObject<Map<string, HTMLDivElement>>;
   imgRefs: React.RefObject<Map<string, HTMLImageElement>>;
   cardClassName?: string;
+  onOpen?: () => void;
 }) {
   return (
     <div
@@ -368,7 +406,8 @@ function ProjectImage({
         if (el) cardRefs.current.set(photo.id, el);
         else cardRefs.current.delete(photo.id);
       }}
-      className={`image-project-card relative ${cardClassName} overflow-hidden translate-y-[100vh] opacity-0 blur-2xl`}
+      onClick={onOpen}
+      className={`image-project-card relative cursor-pointer! ${cardClassName} overflow-hidden translate-y-[100vh] opacity-0 blur-2xl`}
       style={
         {
           aspectRatio: photo.aspectRatio,
